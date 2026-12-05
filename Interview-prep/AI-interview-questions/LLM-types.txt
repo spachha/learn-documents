@@ -1,0 +1,103 @@
+
+Encoder Types - 
+Classification and Analysis Models
+	Core Task: Sentiment analysis/sorting, text categorization, entity recognition, and data extraction.
+	Architecture Type: Encoder-only (Masked Language Models). These models read text bidirectionally (both left and right context at the same time) to build a deep semantic understanding of an input before outputting a label or score.
+	Best Size: Small to medium (110M to 400M parameters).
+	Key Examples: BERT and RoBERTa.
+	These models are trained using a process called MLM or masked language modeling
+	
+Encoder-Decoder Types
+Translation and Summarization Models
+	Core Task: Converting text from one language to another or condensing long documents.
+	Architecture Type: Encoder-Decoder (Sequence-to-Sequence / Seq2Seq). The encoder processes and builds a full representation of the input text, and the decoder methodically generates the transformed output sequence.
+	Best Size: Medium (3B to 11B parameters).
+	Key Examples: T5 and BART.
+	These models are trained using a process called span corruption and reconstruction
+	
+Decoder Types
+Generative - Text, Code Generation Models, Creative writing, dialogue, and general text creation.
+	Core Task: Open-ended writing, conversational chat, completing prompts, and synthesizing software code from natural language.
+	Architecture Type: Decoder-only (Autoregressive). These models predict the next token or word sequentially based strictly on prior context, making them naturally suited for flowing, continuous text and code creation.
+	Best Size: Medium to large (7B to 70B parameters).
+	Key Examples: GPT-4, Llama, and Claude.
+	These models are trained using a process called Causal Language Modeling.
+	
+Reasoning
+	Primary Role: Complex logic, math, and multi-step problem solving.
+	Architecture: Decoder-only (with advanced chain-of-thought prompting).
+	Best Size: Large to extra-large (70B+ parameters).
+	Example: OpenAI o1 / o3 series.
+	
+Coding - a special type of Generative model, trainged specifically on code repos
+	Primary Role: Code generation, debugging, and syntax completion.
+	Architecture: Decoder-only (trained heavily on code repositories).
+	Best Size: Medium (7B to 34B parameters).
+	Example: CodeLlama, DeepSeek-Coder.
+	
+Large Reasoning Models (LRMs) and chain-of-thought (CoT) models -  
+	Primary Role: CoT is a functional prompting or training method, while an LRM is an LLM natively optimized via reinforcement learning to execute internal CoT steps before responding
+	Architecture: Decoder-only but they scale test-time compute (generating hidden reasoning tokens to "think" before outputting)
+	Best Size: 14 billion to over 1.6 trillion parameters(total), 37B – 49B (active) 
+	Example: DeepSeek-R1, DeepSeek-V4-Pro(14B-1.6T(total) 37B-49B(active)) , OpenAI o1-mini & o1-preview, DeepSeek-V4-Flash(100B – 300B(total) 20B to 30B(active)), DeepSeek-R1-Distill-Qwen (1.5B – 14B (total and active))
+		Chain-of-Thought (CoT): A reasoning technique or capability where a model breaks tasks into step-by-step text sequences. It can be achieved via prompt engineering on normal LLMs.
+		Large Reasoning Models (LRMs): Dedicated models (like OpenAI's o-series or DeepSeek-R1) trained with specialized reinforcement learning and reward mechanisms to internalize and optimize this step-by-step planning natively
+	
+	Key Features of Reasoning Models
+	
+	Slow Thinking: They use a hidden reasoning phase to break down hard tasks.
+	Long Context: They handle large text blocks to find hidden patterns.
+	Self-Correction: They check their own work before they finish.
+	Step Logic: They map out logical chains to avoid mistakes
+		OpenAI o1 and o3: Built specifically for math, code, and hard logic.
+		DeepSeek-R1: An open-weight model trained on long-form reasoning.
+		Claude 3.5 Sonnet: Uses strong logic skills for complex data analysis
+
+
+Small Models: Usually use 384 to 768 dimensions. They are faster and cheaper to run but capture less linguistic nuance.
+Mid-tier Models (e.g., Llama or GPT-3/4 base variants): Often leverage 4,096 dimensions.
+State-of-the-Art Models (e.g., DeepSeek-V3 / R1): Can use 7,168 dimensions or more to grasp highly advanced contextual relationships
+
+Dimensions vs. Parameters
+	It is easy to confuse dimensions with parameters, but they are fundamentally different architecture metrics:
+	Dimensions are the width of the data pipeline. They dictate the size of the numerical array used to represent a single token (word/character) at any given moment.
+	Parameters are the total brain cells of the model. They represent the billions of total weights and settings across the entire neural network that process those dimensions.
+		
+	
+LLM Architectures & Task Types
+│
+├── Encoder-Only (Discriminative)
+│   └── Classification & Feature Extraction (e.g., BERT - Best Size: 110M-340M)
+│
+├── Decoder-Only (Generative)
+│   ├── General Generative (e.g., GPT-4o, Llama 3 - Best Size: 7B-70B)
+│   ├── Specialized Coding (e.g., DeepSeek-Coder - Best Size: 7B-34B)
+│   └── Advanced Reasoning (e.g., OpenAI o1 - Best Size: 70B+)
+│
+└── Encoder-Decoder (Seq2Seq)
+    └── Translation & Summarization (e.g., T5 - Best Size: 3B-11B)
+	
+	
+Best Model Sizes for Each Task
+	Classification: 100 Million to 400 Million parameters. 
+		Small models run fast and handle token-level classification efficiently without excess capacity.
+	
+	Generative & Conversational: 7 Billion to 70 Billion parameters. 
+		This range balances creative fluency, factual recall, and hardware requirements.
+	
+	Coding: 7 Billion to 34 Billion parameters. 
+		Medium sizes capture programming syntax and logic well while remaining cost-effective to host.
+	
+	Complex Reasoning: 70 Billion+ parameters. 
+		Large capacity is necessary to track multi-step logic and internal thought chains.
+		
+		
+
+Masked language modeling - MLM
+
+
+
+Large language models - LLM
+Small Language models - SLM
+Distilled Reasoning Models - DRM 
+	Because frontier models require warehouse-sized data centers, creators take the "thinking traces" from giant models and use them to train smaller, dense models. For instance, you can run a 14-billion parameter distilled Qwen model on a standard consumer laptop, and it will still output step-by-step reasoning logic similar to its 671B parent.

@@ -1,0 +1,142 @@
+###Zero shot, single shot and multi shot prompts
+
+"shots" are nothing but examples provided along with prompts. 
+
+### in zero prompts - no example is provided along with prompt. 
+e.g " wrote a profissional email for the delay of a project" here LLM will not understand context of project, its is a civil project, Marketing project or a coding project. 
+
+###single shot or few shot prompting - 1 example is provided along with prompt to LLM. 
+
+Usually LLM generalize patteren statistically, with only one example the model may 
+Overfit - model will try to mimic the patteren provided in example and you may get mostly similiar output. 
+Under-generalise - fail to recognise similiar but distinct cases, e.g difference between, truncate, overwritting and schema reset. 
+Misinterpret scope - assume single example as all possible combinations and follow the same. 
+
+essentially model will follow what you have shown it once, instead of what you meant by example inherently. it will allow you to "teach" the model. 
+
+
+###Multi shot prompts - multi shot is basically providing multiple examples in prompts to understand "what is meant by" by LLM.
+by providing multiple shots/examples we provide conceptual patterns instead of sinle instance, by showing both safe and unsafe behaviors, the model learns what to do and what to avoid, it understand tones, context and gravity of the sentences. 
+
+
+problems - 
+1. if multiple example are of similiar pattern, the model may copy surface patterns instead of grasp the underlying concept or reasoning process. 
+2. example biad - when examples reflect narrow tone, style or domain the models output can become rigid or unadaptable to new contexts. 
+3. Token inefficiency - multi shot pronpts especially in complex tasks where prompt itself is long, consumes more input tokens keeping less space for more context or infomration in prompt
+4. if example provided are conflicting to each other the it confuses the model, produces contradictory, blended or incosistent outputs. 
+5. maintaining or generating large number of example is time consuming, domain knowledge required to write it and need to maintain consistent style, tone in order not conflict with other examples. 
+
+Best practice for writting multiple shot prompts - 
+
+1. Use diverse example - include examples, that vary in tone structure and context to prevent over generalization, show different way to perform same tasks so model can learn underlying pattern/meaning instead of following template. 
+2. Balance positive and negative demostration - when relevant, show both correct and incorrect behaviors, this helps understand not only what to do but also what to avoid. 
+3. Avoid Example bias - dont use examples that all share same somain, phrasing or stylistic traits. Broader coverage generalization and reduce model regidity. 
+4. maintain consistent formatting - formatting of answer should be consistent in examples. 
+5. Not too many - more is not always merrier, limit 2-5 high standard examples, outperform a long list of near duplicate examples. 
+6. prevent conflicting examples
+7. Doument, version control examples, so update audit is possible. 
+8. Tes edge cases. 
+
+
+###Chain of thoughts Prompting - chain-of-thought (CoT) prompting enables complex reasoning capabilities through intermediate reasoning steps. You can combine it with few-shot prompting to get better results on more complex tasks that require reasoning before responding
+
+
+### Meta prompting - 
+Structure oriented - prioritizes the format and patteren of problems and solutions over its contains. 
+Syntax focused - uses syntax as a guiding template for the expected response or solutions
+Abstarct example - adds abstracted examples as frameworks, illustrating the structure of problems and solutions without focusing on specific details. 
+Versatile - applicable across various domains, capabale of providing strutured responses to a wide range of problems. 
+Categorical approach - draws from type theory to emphasize the categorization and logical arrangement of components in a prompt. 
+
+
+### Generate knowledge prompting
+
+### prompt chaning
+
+### Tree of thoughts
+
+### RAG
+
+### Automatic reasoning and tool use
+
+### automatic prompt engineer
+
+### active prompt
+
+### Directional stimulus prompting
+
+### program aided lang models
+
+### React
+
+### Reflexion
+
+### Multimodel CoT
+
+### Graph prompting
+
+----------------------------------------------------------------------------------
+
+What qualifies a Good prompt - 
+1. Role - define a clear role LLM/AI to act as(as expert text analyst, as reviewer)
+2. Context - Share background details, who are target audience and why you need help. 
+3. Task - write dire action verb, like write, summarize, list down, convert
+4. Constraints - set rules on length of output, tone, style, formatting, language, bad words, specific words to use or to avoid.
+5. Fomat - output format, bullet points, json, xml, plain text. 
+
+also show some examples not only ask to do it. LLM/AI generally follow patterens, it can learn from the examples provided and follow the real meaning of it. 
+
+In order to build good prompt, Iterate on it, instead of starting fresh, see what is missing, and the converse with LLM to improvise on prompts. 
+
+Best practices - 
+1. Be specific - too vague prompts will give imaginary 
+
+
+Devin/Agent mode for code writting - good prompt qualities
+
+1. Be specific what code you need to wite, or what change you want to introduce, what bug you want to fix or which functionality needs to be extended. 
+2. Provide write context using @ sybmol, @repo, @file, @folder, @resource will provide limited scope to work upon for Agent.
+3. multi step approach, instead of writting a long prompt or action items, divide work in logical groups and do it in step by step way. this way the ACU's or token consumptions will be in limit. so start simple and depend on responses and requirements reach to definate steps. 
+4. add edge cases or constraints. - like do not write very details test cases for validation of each column of data, do not write test cases for the price negative, null or 0. do not write test cases for not possible boundary conditions or mandatory filed nulls, CDE validations. 
+5. use agent mode for error/exception analysis as well
+6. generate documentation in .md files which will be read by agent to understand code, cuntionality. create different context files to provide better understanding of the code. 
+
+
+Prompt Settings
+
+1. Tempreture - in short, lower the tempreture the more deterministic values will be chosen. in softmax phase, basically based on tempreture the probability score 0 to 1 will be dominated by max weight in case tempreture is 0, in case of higher tempreture the probabilities will be dominated by lower weight words. so when we set tempreture to higher values, lower probability score words will also be part of selection group, so more creative, diverse reponse will become. 
+
+2. Top P - on same line as tempreture the top P is how much top proabbitlity score words needs to chosen from top probability scores. both tempreture and Top P need not to be specified. 
+
+3. Max Length - specifies max length of response, this limits the response length and token consumption. the generation loop checks 2 conditions after every single token step. has the token count hit max length, or the newly generated token match stop sequence in both cases the generation loop breaks and response returned. 
+
+4. Stop sequence - a stop sequence is a "string" specified that stops model from generating response tokens. its another way to control the response, not by length but by sequence of tokens. 
+
+5. Frequency Penalty - the frequency penalty applies a penalty on the next token proportional to how many times that token already appeared in the response and prompt. the higher the frequency penalty the less likely a word will appear again. the setting reduces the repetition of words in the model's response by giving tokens that appear more higher penalty.
+
+6. Presence Penalty - The presence penalty also applies a penalty on repeated tokens but, unlike the frequency penalty, the penalty is the same for all repeated tokens. A token that appears twice and a token that appears 10 times are penalized the same. This setting prevents the model from repeating phrases too often in its response. If you want the model to generate diverse or creative text, you might want to use a higher presence penalty. Or, if you need the model to stay focused, try using a lower presence penalty.
+
+	similiar to temprature and top_P , presence and frequency penalty its advised to set one of them. 
+Frequency and Presence penalty they both modify token logits during text generation decoding steps. they work at every single output token generation step just before sampling. Frequency penalty reduces the logit based on how many times a token has already appeared. Presence penalty reduces the logit once if a token has appeared at least once. it happens in autoregressive generation loop. this is just before softmax function applies on possible words. 
+
+what is logit - A logit is a mathematical value that represents the log-odds of a probability, or the raw, unformatted score a computer model gives before turning it into a final probability.
+
+Log-odds: The word combines logarithm and unit. It takes a probability (p) of an event happening and compares it to it not happening (1 - p).The Formula: It is calculated as 
+{logit}(p) = log({p}/{1-p})
+Range Shift: It changes probability values that live strictly between 0 and 1 into a continuous number line running from negative infinity to positive infinity
+
+
+how to optimize the token consumption.- 
+
+Optimize Prompts and Inputs
+	*Remove filler: Delete polite words like "please," "kindly," or long introductions from your prompts.
+	*Front-load constraints: State your exact requirements (like the coding language or output format) in your first prompt to avoid paying for multiple correction loops.
+	*Stop dumping files: Avoid pasting entire codebases or long documents into the chat if you only need help with a single function or section.
+	*Batch requests: Combine multiple short questions into a single structured message instead of sending separate back-and-forth prompts.
+	*On chat completions - timely clear or compact the history messages, Do not let chat histories sprawl. Long threads force the AI to re-read all previous messages on every new reply. Use commands like /clear or /compact to wipe or summarize old context
+	*Reset chats often: After 15 to 20 messages, summarize what you have learned, open a brand new chat, and paste that short summary to reset the baggage
+	*Start fresh chats regularly, paste only relevant snippets of text or code instead of full histories, and explicitly request short, concise answers
+	*Right-size your models: Route simple tasks (like formatting, parsing, or log summaries) to faster, cheaper models (like Haiku or Flash) and reserve heavy reasoning models (like Opus or Pro) for complex debugging. 	
+	*Adjust effort levels: Lower the effort or reasoning setting in developer tools for routine tasks to cut token consumption in half. 
+	*Be direct and concise: Remove conversational filler, pleasantries, and redundant instructions from your prompts.
+	*Discipline output formats: Instruct the model explicitly on response length (e.g., "keep under 100 words" or "return JSON only") and set strict maximum output token limits

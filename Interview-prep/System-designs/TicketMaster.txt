@@ -1,0 +1,54 @@
+Ticket Master for a concert, movie, event, metro, games, 
+
+
+Requirements
+	Functional Requirements
+		Get the concert details, venue, dates, ticke availability
+		search event
+		Reserve the ticket
+		Make payment
+	Non-Functional requirements
+		No of requests, 
+		Gobal/Local event, response time
+		Availability
+		Consistency
+	
+API design 
+		getEventDetails
+		getVenueDetails
+		getSeatMapping - 
+		reserveSeat (seat allocation, payment, release reservation, time reserved for booking)
+		makePayment (different payment gateways)
+	
+Entities
+
+		Ticket
+		Event
+		Performer
+		Venue
+		
+
+Data volume/ Growth
+
+High level design, Deep Dive and questions. 
+
+the system uses microsservice architecture, API gateway is used for routing the services to respctive end points, Rate limiting, authentication, authorization, 
+
+Event related microservice handled CRUD operation for event related 
+SearchService search for event, performers by name, by venue. 
+Booking Service manages booking, servation, confirmation and manages booking by serving, confirming tickets. 
+Resrvation can be managed by expiration timestamp to release hold on tickets and make them available for other users. the reserved tickets can be released base don different srategies, like cron job to change its status, Time to Live ensure real time expiration of ticket holding which will prevent indefinate holding of tickets. 
+Search for event can be implemented using search optimised databases, elasticsearch based on wildcart character, ElasticSearch(AWS Open Search) uses inverted indexes and also it support gepspatical queries for quick looksups for queries like event near me, or event in Mumbai over weekend. 
+further search responses can be increased by implementing caching, by saving populaer queries responses. 
+
+when user tries to book a ticket and if some one else has booked it then user gets a bad experience, to early warn user a server can update client that the ticket they are looking has been booked, so user can change the ticket options. 
+
+the server to client communication can happen as
+Client can keep polling server for update in background
+persistent connection between client -server like websocket
+SSE event, server side event, client can add listeners, observers to these event and keep updated the ticker availability. 
+
+on main landing page is going blank due to extremen high surge on pages then a waiting queue logic can be implemented, where users will eneter into waiting queue for the system to access, as soon as other users completed their journey the waited users will be released to access the system. so instead of giving blank / hanged screen to all users, this waited queue way will give a strategic entry exit to users. also users are well informed about system behaviour instead of chaos. 
+
+System should have Strong consistency in order to avaoid duplicate ticket bookings
+System can maintain high availability for services like search, browse events, or read operations. 

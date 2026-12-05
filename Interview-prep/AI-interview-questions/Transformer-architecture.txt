@@ -1,0 +1,338 @@
+Transformer Architecture - check image also. 
+
+Embeddings - Text represented as numbers, 
+look embeddings notes for more details. 
+
+embeddings can have mathematical calculations. like add, substractions, multiplications. 
+
+king - man + woman = queen, this kind of calculations can be done to analyze the words or generate new embeddings for words. 
+
+Google word2vec model has 300 dimensions, 
+
+========================================================================================================================
+
+Trasnformer steps - 
+Input - Tokens 
+VE - individual Token converted to its own vectors called Vector embeddings
+PVE - individual token posiition in the text get added to its VE's converting it to Positional vector embeddings. position of word matters in meanings. 
+multiple blocks of below 2 sections	
+	Self attention - each word gets attention*** from other word in the context window**  
+	FFN - Feed forward layers - 
+Soft max layer
+Encoder - Decoder interaction - The encoder builds contextual representations, while the decoder sequentially generates target outputs or predictions
+
+
+========================================================================================================================
+
+
+Basic concepts - 
+
+	Encoder - The encoder builds contextual representations
+	Decoder - The decoder sequentially generates target outputs or predictions
+
+========================================================================================================================	
+How LLM stops on the last word and not get into infinite loop. 
+https://medium.com/@hafsaouaj/when-do-llms-stop-talking-understanding-stopping-criteria-6e96ef01835c
+
+Rule based 
+1. End-of-Sequence (EOS) Tokens - Most autoregressive models are trained with a special end-of-sequence token (often denoted as <eos>). When the model predicts this token with high probability, generation halts
+	Advantages: Natural, learned termination signal; semantically aligned with training data.
+	Drawbacks: If the model fails to predict <eos>, output may continue indefinitely. Conversely, predicting <eos> too early can truncate content.
+2. Maximum Token Limit - A hard cutoff is set: generation stops after N tokens, regardless of context.
+	Advantages: Simple and guarantees bounded computation.
+	Drawbacks: May truncate valid completions mid-sentence or mid-structure.
+3. User-Specified Stop Sequences - Developers can provide explicit sequences that trigger termination.
+	Advantages: Flexible, task-specific control., 
+	Drawbacks: Requires careful design; ambiguous or rare stop sequences may fail to trigger.
+4. Heuristic-Based Stopping - When neither EOS tokens nor fixed limits suffice, heuristic rules are applied:
+		Repetition heuristics: stop if the model repeats the same phrase k times.
+		Probability heuristics: stop when token probabilities collapse (e.g., model “stuck” predicting the same token with near-1 probability).
+		Semantic heuristics: stop if a semantic unit (e.g., sentence, function, paragraph) is likely complete.
+	Advantages: Can adapt dynamically to model behavior.
+	Drawbacks: Harder to tune; may introduce false positives/negatives.
+
+Challenges and Trade-Offs - 
+	Premature Stopping, Overgeneration and Verbosity, Ambiguous Termination Signals, Mismatch Between Training and Inference, Task-Specific Trade-Offs
+	
+There is no universal stopping criterion. Hybrid approaches combining multiple strategies are the most robust
+
+========================================================================================================================
+		*** Types of Transformers ***
+========================================================================================================================
+
+Dense Transformer - A dense transformer architecture is a standard deep learning model where every single parameter is fully active and utilized for every single token during a forward pass.
+	A dense transformer processes every token through uniform self-attention and feedforward layers.
+		How it works: Every part of the input connects to every other part using standard multi-head attention.
+		Strengths: Delivers top-tier accuracy for language tasks, reasoning, and coding. It has a mature software ecosystem.
+		Weaknesses: Costs grow very fast as the text length increases (O(N²) scaling). It requires massive memory for long documents.
+		Best used for: Standard chatbots, short conversations, and general coding assistants
+
+Core Characteristics
+	Full Activation: Unlike sparse models or Mixture-of-Experts (MoE) routing, no selection or gating mechanism turns off parts of the network.
+	All-to-All Attention: Every token in the input sequence attends to every other token through a fully connected self-attention mechanism.
+	High Computational Cost: The dense attention calculation scales quadratically (O(N²)) with the sequence length, meaning longer inputs significantly increase processing time and memory.
+Key Components
+	Input Embeddings & Positional Encoding: Convert input words or subwords into high-dimensional vectors and add sequence order information.
+	Multi-Head Self-Attention: Computes relationships between all tokens simultaneously using queries, keys, and values.
+	Feed-Forward Networks (FFN): Fully connected layers following attention blocks that process representations further.
+	Normalization & Residual Connections: Stabilize training and allow smooth gradient and information flow across deep stacks of layers
+	
+========================================================================================================================
+
+Hybrid Transformer - 
+	While a hybrid transformer merges attention layers with alternative modules like convolutional networks or state-space models to boost efficiency
+	While the Transformer architecture has demonstrated remarkable performance across various tasks, researchers and practitioners have explored hybrid approaches that combine Transformers with other neural network architectures. These hybrid models aim to leverage the strengths of different architectures to achieve better performance, efficiency, or task-specific adaptations.
+
+**CNN-Transformer Hybrids - Convolutional Neural Networks (CNNs) - have long been the go-to architecture for computer vision tasks due to their ability to capture local spatial patterns efficiently
+**RNN-Transformer Hybrids - Recurrent Neural Networks (RNNs) have been widely used for sequence modeling tasks due to their ability to process sequential data and maintain hidden states
+**Graph Neural Network (GNN)-Transformer Hybrids - Graph Neural Networks are designed to process data with a graph structure, making them well-suited for tasks involving relational data. Combining GNNs with Transformers can enhance the model’s ability to capture both structural and contextual information
+**Memory-Augmented Transformers - Memory-augmented neural networks aim to enhance the model’s ability to store and retrieve information over long periods.
+**Multimodal Hybrid Models - As AI applications increasingly involve processing and generating content across multiple modalities (e.g., text, images, audio), researchers have developed hybrid architectures that combine Transformers with other specialized components to handle different types of data
+
+========================================================================================================================
+
+### Mixture-of-Experts (MoE) architecture- 
+
+Mixture of Experts (MoE) is a machine learning design that splits a neural network into smaller sub-networks called "experts" and uses a router to activate only a few of them for each input.
+Key Components
+	Expert Networks: Multiple independent neural networks (usually feed-forward layers) that handle the actual data processing.
+	Router (Gating Network): A small learned mechanism that acts like a traffic controller, scoring the experts and picking the best top-k experts for each specific token.
+	Output Combination: The outputs from the chosen experts are combined into a final result using a weighted sum based on the router's probabilities
+	
+How It Works
+	Sparse Activation: Unlike traditional dense networks where every parameter runs for every input, MoE uses conditional computation. Only a tiny fraction of total parameters fire during any single step.
+	Emergent Specialization: Experts are not manually programmed for specific topics like math or coding. Instead, specialization happens automatically through training as the network learns routing patterns that lower error.
+	
+Main Benefits
+	Massive Capacity: Models can scale to hundreds of billions or trillions of parameters without a massive jump in compute costs.
+	Faster Inference: Because only a subset of parameters runs per token, an MoE model can achieve the operational speed and latency of a much smaller dense model
+
+Some issues - 
+	Auxiliary loss - load balancing prevents the router from sending every token to the same expert by adding an auxiliary loss function that penalizes uneven token distribution. Without this mechanism, the model naturally defaults into a catastrophic failure mode known as expert collapse, where a single expert processes all the data while the other experts sit completely idle.
+		During the initial stages of training, the router's weights are initialized randomly. By pure chance, one expert might receive slightly more tokens than the others This triggers a self-reinforcing feedback loop:
+		More Training: The favored expert receives more tokens, which means it receives more gradient updates.
+		Faster Improvement: Because it gets more updates, it learns faster and becomes better at processing data than the under-utilized experts.
+		The Lazy Router: The router notices this expert yields a lower task loss, so it learns to route even more tokens to it.
+		Starvation: The remaining experts never get data, never learn, and the network essentially turns into a standard, single dense network—wasting the rest of the parameters
+	To break this loop, engineers inject an auxiliary load-balancing loss (\(L_{aux}\)) into the overall training objective.
+	
+========================================================================================================================
+
+### Sparse Mixture-of-Experts (MoE) architectures
+
+its a special type of MoE architecture
+A Sparse Mixture-of-Experts (MoE) is a specific, highly efficient type of Mixture of Experts architecture where a router dynamically activates only a small subset of expert networks for each incoming token, whereas a general or traditional MoE can theoretically route tokens across all available experts.
+Traditional vs. Sparse Mixture-of-Experts
+	Activation Level:
+		General MoE: Can distribute or blend inputs across all expert subnetworks simultaneously (dense routing).
+		Sparse MoE: Uses conditional computation via a gate/router to select only the top-k experts (e.g., top 2 out of 8 or 256) per token, turning off the rest.
+	Computational Cost:
+		General MoE: Often incurs high computation because a large portion—or all—of the expert parameters process the input.
+		Sparse MoE: Delivers massive parameter scaling with active FLOPs remaining low, matching the inference speed of much smaller dense models.
+	Efficiency & Scalability:
+		General MoE: Scales total parameters but struggles to maintain high throughput without activating the entire network.
+		Sparse MoE: Achieves efficient multi-trillion parameter scaling by decoupling the total parameter count from the active compute per token.
+		
+
+========================================================================================================================
+
+Constitutional AI in more details
+
+Advanced Transformer with Constitutional AI - 
+
+ What is inside the "Constitution"?
+	The constitution is a prompt-based text file containing principles pulled from various sources:
+	Universal Declaration of Human Rights: Principles regarding liberty, safety, and non-discrimination.
+	Common Sense Safety: Rules against giving instructions for bombs, bio-weapons, cyberattacks, or self-harm.
+	Helpful vs. Harmless Balance: Rules instructing the AI not to be overly sensitive or close-minded when a user asks tough or controversial questions.
+
+	Constitutional AI (CAI) is a framework developed by Anthropic to train AI systems to be helpful, honest, and harmless without relying solely on human feedback. Instead of humans labeling every bad output, the AI uses a written set of principles—a "constitution"—to critique and correct its own responses.When integrated with an Advanced Transformer, Constitutional AI fundamentally changes how the model processes language, balances safety with utility, and undergoes reinforcement learning.
+	
+	The Two Core Phases of Constitutional AI - Constitutional AI replaces traditional Reinforcement Learning from Human Feedback (RLHF) with a two-step, scalable process.[Base Transformer] 
+       │
+       ▼
+┌────────────────────────────────────────────────────────┐
+│ PHASE 1: Supervised Learning (Critique & Revision)     │
+│ 1. Model generates a toxic/harmful response.           │
+│ 2. Model reviews its response against the Constitution.│
+│ 3. Model rewrites its own response to be safe.         │
+└────────────────────────────────────────────────────────┘
+       │
+       ▼
+[Constitutional SL Model]
+       │
+       ▼
+┌────────────────────────────────────────────────────────┐
+│ PHASE 2: Reinforcement Learning (RLAIF)                │
+│ 1. Model generates two response options.               │
+│ 2. Feedback Model chooses the safer option.            │
+│ 3. Preference data trains the final safe LLM.          │
+└────────────────────────────────────────────────────────┘
+       │
+       ▼
+ [Final Safe AI]
+ 
+ 1. Phase One: Supervised Learning (Critique and Revision)
+	Objective: Create a high-quality, safe dataset for training.
+	Process: The base Transformer is deliberately prompted to generate harmful content. The model is then asked to critique its own output based on the constitution and revise the response to remove the harm.
+	Outcome: A dataset of clean, helpful, and safe text generated entirely by the AI.
+2. Phase Two: Reinforcement Learning from AI Feedback (RLAIF)
+	Objective: Fine-tune the model's decision-making and tone.
+	Process: The revised model generates two different responses to a prompt. A separate "Feedback" Transformer evaluates which response aligns better with the constitution.
+	Outcome: A preference dataset used to train a Reward Model, which optimizes the final AI via reinforcement learning.
+
+========================================================================================================================
+
+Native Multimodal Transformer - 
+	A native multimodal transformer is a single, unified artificial intelligence model that directly processes and generates multiple data types—such as text, images, audio, and video—using one shared sequence-modeling stack
+		unlike older "translation machine" architectures (which stitched together separate vision encoders or audio modules using cross-attention or late-fusion adapters), native models are trained end-to-end on all modalities simultaneously from the ground up.
+How It Works
+	Shared Token Space: Inputs from different modalities (words, audio waveforms, or visual image patches) are converted into a unified sequence of tokens or embeddings.
+	Single Backbone: Rather than routing tasks through external helper models, the core transformer backbone natively ingests, reasons across, and outputs these diverse data streams within the same parameters.
+	End-to-End Synergy: This allows the model's high-level logic, world knowledge, and reasoning capabilities to apply fluidly to visual or auditory tasks without losing fidelity through translation layers
+
+========================================================================================================================
+
+Optimized Multimodal Dense
+	An optimized multimodal dense transformer is an advanced deep learning framework that integrates multiple data types—such as vision, text, audio, and sensor streams—by letting every input token attend to every other token while using structural designs to reduce computation and improve fusion efficiency.
+	Core Concepts and Architecture
+		Dense Attention: Every token from each modality interacts with all other tokens using standard multi-head self-attention, capturing fine-grained cross-modal relationships.
+		Modality Alignment: Raw inputs (like image patches, text embeddings, or audio spectrograms) are projected into a shared high-dimensional feature space.
+		Optimization Strategies: Hybrid designs and bottleneck layers reduce the quadratic complexity (O(n²)) of dense attention, preventing redundant computations across heavy multimodal streams
+
+========================================================================================================================
+
+Dense Retrieval-Augmented Transformer
+	A Dense Retrieval-Augmented Transformer is an AI system that combines transformer neural networks with vector-based semantic search to find and generate accurate answers. It looks for the meaning of a question rather than matching exact words.
+
+	How It Works
+		Encoders: Transformer models (like BERT) turn text and questions into dense vectors, which are lists of numbers representing meaning.
+		Shared Space: Both the user's query and a database of documents live in the same high-dimensional vector space.
+		Similarity Search: The system measures distance or inner product to fetch the closest matching text chunks.
+		Generation: A large language model reads the retrieved text and writes a final answer
+
+
+========================================================================================================================
+
+Hybrid SSM-Transformer (Mamba + Attention)
+	Mamba is a linear-time sequence modeling architecture that replaces the quadratic-cost attention mechanism of Transformers with Selective State Space Models (SSMs) to process long contexts efficiently
+	Mamba is a neural network architecture, derived from state space models (SSMs), used for language modeling and other sequence modeling tasks. The Mamba architecture’s fast inference speed and computational efficiency, particularly for long sequences, make it the first competitive alternative to the transformer architecture for autoregressive large language models (LLMs)
+
+ the architecture has been incorporated into a growing number of open source models. Some, such as Mistral AI’s Codestral Mamba, are pure Mamba models. Many more, including AI2I’s Jamba series and IBM Granite 4.0, are hybrid models incorporating both attention (transformer) layers and SSM (Mamba) layers.
+
+	Mamba = State-Space Models + Selective Input Filtering + Parallel Computation
+========================================================================================================================
+
+
+
+dimensions - these are generated by nural netwroks, they are not human readable. 
+the embedding - a series of numbers which represents the word. 300 dimensions number is 300 numbers it generates. 
+
+static embedding - word2vec and GloVe
+rice, dish will have there own embeddings
+contextual embedding - but when rice dish words appear in setence then the dish embeddings will get a riceness so basically rice dish will have its own embedding = rice embedding + dish embedding. the is contextual embedding where 1 words embedding will be added to another's to get new embedding. 
+same thing will happen to "indian rice dish" and then to "sweet indian rice dish" as you add words to context the embeddings will change with reference to the context. so take the original embedding for dish and let all other words influence embedding for dish. this is called "ATTENTION". this influencing of the word is not only done by the closed group words nearer to main word "dish" but some times it is done by other words far away in paragraphs. 
+
+Transformer architectire has 2 compoenents
+
+in general - purpose of encoder is to take the sentences and generate contextual embeddings for each of the words, or each of the tokens in that sentences. once the embeddings gets generated we feed that to decoder to try to predict the next word based on the highest probability out of possible list of words. 
+
+nural netwrok has 2 stages 
+Training -> Inferance. 
+
+Encoder - e.g BERT, it has only Encoder. 
+
+Decoder - e.g GPT it has only Decoder. 
+
+difference between word and token - playing - playing is a word, but play and ing are 2 tokens. 
+
+during training for my entire vocablury or the matarial content i have, we will generate static embeddings. 
+
+
+
+"I made a sweet indian rich dish called" when this sentence submitted to encoder, first of all in order to generate static embeddings for the sentence, tokenizations will happen. so the sentence gets converted first into tokens. for each token static embeddings will get created. 
+for Bert its 768 dimention static embedding, for GPT its 12228 dimension of static embedding
+
+Tokenization - "[CLS] I made a sweet indian rice dish call ed [SEP]"
+this will add special tokens at the start and at the end as well. [SEP] - seprater. [CLS] - 
+along with tokens it will also add index number to each tokens, which is like positional location of that token into the entire list. 
+
+Positional Embedding - in language the position of words matter. it change meaning of sentence. so after static embeddings a positional embeddings gets generated. for that some position vector gets added in static embeddings. what is position vector which gets added ? 
+
+the way transformers work is it process entire input string in parallel and not in serial sequence in which the words appear in sentence. 
+
+RNN - 
+
+Attention - all words needs attention from surrounding words to generate contectual words. 
+"Attention is all you need" scientific paper from where this transformer architecture came. 
+
+"I made a sweet indian rice dish called" here dish is getting attention from words like sweet, indian, rice. now how much attention dish word gets from these words is measure by weigts/score. these attention providing words change the meaning on word dish here. same time here I , made, called, these words not influencing word dish much. so their weight will be lesser for dish. 
+
+so does it here it generate this attention score for every word with respect to every other word? 
+
+
+Wq, Wk, Wv - (Q, K, V) (query, key, value) 
+
+query - the query or request sentence. 
+key - the key or the index of entire vocab i have, or the skill or value it added towards fulfilling the query and generating response. 
+value - is the repsonce of the system. the book or the book content is the response. or the each key how much it contribue in generating final response. 
+
+concept of dot product between key and query 
+
+
+Context aware embeddings - Attention(Q, K, V)
+
+in BERT the static embeddings(768 *1 ) size will get multiplied by  a Weight matrix (64 * 768) size. to generate a resultant matrix (768 * 1) 
+every model will have different Weight matrix. Wq gets formed/calculated or designed as part of training the model. once model training finishes the influence section use the trainded Wq to generate contextual embeddings.
+
+Deep learning concepts - back propagation, partial derivative, softmax check, residual connection for smooth gradient flow##
+
+so for key words multiply each word by Wk to generate K1, K2, K3 from E1, E2, E3. 
+query words multiply each word by Wq to generate Q1, Q2, Q3 from E1, E2, E3.
+for value words multiple each word by Wv, V1, V2, V3 from E1, E2, E3
+
+softmax converts values into probability distribution to get sum = 1, basically this is done to get the high probability word as next word. 
+softmax(Q * K(transpose)) 
+
+
+Multi Head Attention - this will allow the model to focus on different aspects or types of relationships between tokens( e.g Semantic, positional, syntactic) simultaniously enriching the contexctual understanding of each token. 
+
+					(Wq, Wk, Wv) 			Ec 
+positional 			Attention 			
+Embedding 	----> 	Head		----> Context Aware Embedding (Ec1, Ec2, Ec2, ..)
+
+
+Feed Forward Network - FFN - 
+
+contextual embeddings - will go through Feed forward network(fully connected nueral network) -> generate another set of encihed embeddings. add that into origional enriched context aware embeddings to generate final set of embeddings
+
+
+fully connected nueral network - weights and parameters again set as part of training. 
+
+
+
+
+Nx Layers - entire Transformer blocks get repeated that many times. for BERT base its 12. Bert Large model its 24. 
+
+
+
+
+Decoder - 
+
+input - output of encoder - context rich embeddings generated by encoder. 
+
+Multi Head Cross Attention - here V and K are coming from encoder, where as Q will be generated from decoder itself. thats why its called Cross attention. 
+
+
+Tool - http://poloclub.github.io/transformer-explainer
+
+Logits
+
+----------------------------------------------------------------------------------------------------------------------------
+What is Attention mechanism --
+
+
+----------------------------------------------------------------------------------------------------------------------------
+
+
+GPT - Generative Pre-trained Trasformer. 

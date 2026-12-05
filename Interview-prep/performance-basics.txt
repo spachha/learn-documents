@@ -1,0 +1,13 @@
+O(1) - Constant
+
+O(log(N)) - logarithumic
+
+O(N) - linear 
+
+O(N log(N)) - log - linear 
+
+O(N^2) - Quadratic 
+
+O(2^N) - Exponential
+
+O(N!) - Worse  

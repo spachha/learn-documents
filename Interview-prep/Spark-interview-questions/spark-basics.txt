@@ -1,0 +1,511 @@
+Spark is 
+Unified( different types of work for DS, DA and Data engineer) , 
+Computing Engine( it is only computing engine and not data store, data can be stored at any place, HDFS, SQLDB, Files, Stream) 
+Libraries( helper functions, utilities, )
+Prallel Processing( different set of machine process data, computes parallely)
+Cluster processing ( process on set of computers called cluster)
+Lazy evaluated
+
+Computer Cluster
+Master - Slave architecture
+Driver - worker node architecture
+Name node - Data node
+Resource manager - node manager
+
+Driver - 
+The PySpark driver is the central master node (JVM process) that coordinates application execution, running the main() function and creating the SparkSession/SparkContext. 
+It translates user code into logical DAG plans, schedules tasks across executors, manages resource allocation with cluster managers, and monitors job progress. 
+Key Responsibilities of the Driver:
+Initializes SparkContext/Session: Acts as the gateway for interacting with the cluster.
+Converts Code to Tasks: Analyzes user code to create a Directed Acyclic Graph (DAG) of stages, breaking them down into tasks.
+Schedules & Distributes Tasks: Sends tasks to executors, managing task progress and retrying failed tasks to ensure fault tolerance.
+Resource Coordination: Communicates with the cluster manager (YARN, Mesos, Kubernetes) to acquire resources.
+Metadata & Results: Manages metadata, tracks cached data, and gathers final results from executors.
+Web UI Monitoring: Hosts the Spark UI (usually on port 4040) for tracking job execution. 
+The driver process does not typically execute data transformations itself; it only orchestrates the work done by executors
+
+Executor - 
+executors are worker nodes' JVM processes responsible for running parallel computation tasks, storing data in-memory/disk, and reporting status back to the driver. 
+Key responsibilities include executing tasks (map/reduce), caching data (RDD/DataFrame), managing JVM memory for tasks, and handling data shuffling. 
+Key Roles and Responsibilities of a PySpark Executor:
+Task Execution: Executors execute the actual PySpark code (transformations and actions) assigned by the driver on partitions of data.
+Data Storage (Caching): They store user-defined datasets (RDDs/DataFrames) in memory or on disk, significantly accelerating iterative algorithms and repeated data access.
+Resource Management: Each executor runs multiple tasks in parallel, utilizing its configured cores and memory for processing, including shuffling data between other executors.
+Status Reporting: They communicate task completion status, metrics, and errors directly to the driver node to enable progress tracking and fault tolerance.
+Memory Management: Executors manage their assigned JVM heap memory, dividing it into storage (caching) and execution (shuffling/joins). 
+Executor Lifecycle:
+Executors are launched by the cluster manager (e.g., YARN, Kubernetes) at the start of a Spark application and exist for the lifetime of that application, terminating once the job completes.
+
+Cluster Manager
+The primary responsibility of a PySpark cluster manager is to acquire, manage, and allocate computational resources (CPU, memory, storage) across the cluster for various applications. 
+It acts as an external service that coordinates the underlying infrastructure, allowing Spark applications to run in a distributed environment.
+Key responsibilities of the cluster manager include:
+Resource Allocation: The cluster manager is responsible for deciding which application gets which resources (CPU, RAM, GPU) and when. When a Spark application's driver program requests resources, 
+the cluster manager grants or denies them based on availability and configured policies.
+Executor Lifecycle Management: It launches the executor processes on the worker nodes as requested by the Spark driver. 
+It also monitors these executors and, in some cases (depending on the specific manager), can restart failed ones or acquire new ones dynamically.
+Job Scheduling (Across applications): Cluster managers implement various scheduling policies (like FIFO, Capacity Scheduler, or Fair Scheduler) to determine how resources are shared among multiple competing applications running on the same cluster.
+Fault Tolerance: It plays a role in detecting node or application failures and working to recover from them by reallocating resources or restarting processes as needed, ensuring the overall stability of the cluster.
+Isolation and Multi-tenancy: Cluster managers isolate applications from each other, allowing multiple Spark applications (or even other distributed computing frameworks like Hadoop MapReduce or Flink) to run on the same physical hardware without interfering with each other's execution or data.
+Monitoring and Reporting: They monitor the health and resource usage of the worker nodes and report status information to a central interface (e.g., the YARN Resource Manager UI). 
+
+The specific implementation and exact division of labor can vary slightly depending on the type of cluster manager being used, such as: 
+Standalone (Spark's own simple built-in manager)
+Hadoop YARN (Yet Another Resource Negotiator)
+Kubernetes (an open-source system for container orchestration)
+Apache Mesos (a general-purpose cluster manager) 
+
+Application Master (AM)-
+Yes, an Application Master (AM) exists in Spark, but only when using the YARN or Mesos cluster managers. It is a specific component of the YARN framework that Spark leverages for resource negotiation and application management within that ecosystem. 
+The role and location of the Application Master depend on the deployment mode: 
+YARN Cluster Mode: The Spark driver runs inside the Application Master process on a cluster node. The client machine that submits the application can then shut down without interrupting the job.
+YARN Client Mode: The Spark driver runs on the client machine, and the Application Master running on the cluster is primarily used for simply requesting resources from the YARN Resource Manager and launching executors. The client must remain running for the duration of the application. 
+For other cluster managers like Spark's own Standalone mode or Kubernetes, the concept of an "Application Master" (as a distinct YARN component) does not apply. In these environments, the functionality of managing resources and coordinating the application is handled by other components, such as the Spark Master in standalone mode or the Kubernetes control plane
+
+
+The primary difference between Spark client mode and cluster mode lies in where the Spark driver program runs. 
+In client mode, the driver runs on the machine where the spark-submit command is executed, while in cluster mode, the driver runs inside the cluster on a worker node managed by the cluster manager. 
+Key Differences
+Feature 	Client Mode	Cluster Mode
+Driver Location	Runs on the client machine (e.g., your laptop, gateway machine).	Runs inside the cluster on a worker node or Application Master.
+Client Requirement	The client machine must stay online for the entire application duration, as it hosts the driver.	The client can submit the job and disconnect ("fire and forget"); the application continues running within the cluster.
+Output/Logs	Logs and output are displayed in the console of the client machine, which is helpful for debugging.	Logs are distributed across the cluster; you typically need to use tools like the Spark UI or YARN commands to access them.
+Fault Tolerance	Lower fault tolerance. If the client machine fails, the entire application fails.	Higher fault tolerance. The cluster manager can restart a failed driver (e.g., in YARN cluster mode), and the application is more resilient to network disconnects.
+Network Latency	Higher latency if the client is geographically distant from the worker nodes, as the driver constantly communicates with executors over the network.	Lower latency due to the driver being co-located with the executors within the same network/data center.
+Use Case	Ideal for development, testing, debugging, and interactive applications like spark-shell or Jupyter notebooks.	Ideal for production workloads, long-running jobs, and scheduled tasks where the client doesn't need to monitor the job in real-time.
+Summary
+Client mode provides direct control and immediate feedback during development and testing but is dependent on the stability of the client machine.
+Cluster mode is designed for robust, long-running production jobs, offering better fault tolerance and resource management by running the entire process within the cluster's managed environment.
+
+
+SparkSession vs SparkContext
+SparkSession (introduced in Spark 2.0) is the modern, unified entry point for Spark applications, combining functionalities of SparkContext, SQLContext, and HiveContext into a single, high-level API for DataFrames and Datasets. SparkContext is the lower-level, older entry point primarily used for RDD-based applications and managing cluster connections. 
+Key Differences and Relationship:
+Functionality: SparkSession provides a unified API, supporting SQL queries, Hive, and Streaming alongside DataFrames. SparkContext is focused on low-level RDD manipulations and cluster resources.
+Hierarchy: SparkSession is a wrapper around SparkContext. You can access the underlying SparkContext from a SparkSession using spark.sparkContext.
+Versatility: You can create multiple SparkSessions in a single application to manage separate configurations, but only one active SparkContext can exist per application.
+Usage: For all modern applications (Spark 2.0+), SparkSession is the recommended approach for ease of use and reduced boilerplate code. 
+Summary Table
+Feature 	SparkContext	SparkSession
+Introduction	Spark 1.x (older)	Spark 2.0+ (modern)
+Primary Use	RDDs & Low-level API	DataFrames, Datasets, SQL
+Contexts Combined	N/A (Core Spark)	SparkContext + SQLContext + HiveContext
+Multiple Instances	No (One per application)	Yes (Multiple per application)
+Recommendation	Legacy/Direct RDD manipulation	Recommended for all new apps
+In summary, SparkSession simplifies interaction with Spark by acting as a "manager" that handles configuration and SQL, while SparkContext acts as the "architect" that maintains the direct connection to the cluster. 
+
+--OLAP vs OLTP
+OLTP (Online Transaction Processing) handles real-time, high-volume day-to-day transactions (e.g., ATM, e-commerce orders) using normalized data for speed and consistency. 
+OLAP (Online Analytical Processing) focuses on complex, historical data analysis, reporting, and business intelligence, using denormalized models like star schemas 
+	to analyze large data volumes. 
+
+OLTP - WriteMany - Read Many
+OLAP - WriteOnce - Read Many
+
+-- Spark alternatives
+Key Alternatives by Category:
+Distributed Processing & Streaming:	
+	Apache Flink: Best for high-performance, low-latency stream processing.
+	Apache Storm: A mature framework for real-time stream processing.
+	Dask: Ideal for scaling existing Python and Pandas workflows to larger datasets.
+	Ray: Excellent for parallelizing custom Python and machine learning tasks.
+SQL & ETL (Data Warehousing):
+	Snowflake/BigQuery + dbt: Highly effective for ELT (Extract, Load, Transform) pipelines using SQL, often faster and simpler than Spark for structured data.
+	Dremio: Provides high-speed SQL queries directly on data lakes, reducing the need for ETL.
+	Presto (Trino): Distributed SQL engine optimized for fast interactive queries.
+Single-Node & Specialized:
+	Polars: A fast DataFrame library designed for performance on a single machine, often outperforming Spark on datasets that fit within memory.
+	ClickHouse: Real-time analytical database designed for extreme performance.
+Managed Cloud Services:
+	AWS Glue / Google Cloud Dataflow: Serverless options that remove the need for managing Spark infrastructure. 
+
+
+Big Data classification
+3 V's
+Volume - GB's, TB's and PB's data
+Velocity - Speed of data receiving
+Veriety - Structured, Unstructured and Semi-Structured Data
+
+Data Ware house - ETL
+Data lake - ELT 
+
+Factors under consideration
+Storage
+Processing
+	CPU 
+	Memory
+	
+Vertical scalling- monolithic, expensive, low availability
+Horizontal scalling - Distributed approach. - economical, high availability
+
+
+--SparkSession vs SparkContext
+Step 1 - create spark session
+Step 2 - create spark context - earlier diff context were required like, hiveContext, sqlContext, streamingContext now all are available in spark session
+
+import pyspark.sql import SparkSession
+import pyspark.sql import SparkContext
+sparkSession = sparkSession
+			.builder
+			.master("local[2]")
+			.appName("myApp")
+			.enableHiveSupport()
+			.config("driver-memory","8G").config()...
+			.getOrCreate()
+sc = sparkSession.sparkContext
+
+
+-- Job, stage, task and application - run stats on the application
+Application - spark-submit command once executed then it creates 1 application. it consist of Jobs, stages and tasks
+Job - no of actions = no of jobs
+Stage - Wide transformation triggers stages. 
+Task - actual transformation performed on data is called task. 
+1 application contains multiple jobs, each job contains multiple stages, each stage contains multiple tasks
+write and read exchange
+200 tasks when group by gets called. 
+
+
+
+--PySpark
+
+Manual schema creation
+1. using StructType and StructField
+	StructType - list or collection of StructField types
+	StructField - Each StructField specifies the columnName, Data type, nullable flag.
+2. Using SQL - DDL schema
+3. Inferring schema
+4. From Json file, StructType.fromJson()
+
+from pyspark.sql.types import StructType, StructField, IntegerType, StringType
+
+schema = StructType([
+    StructField("id", IntegerType(), True),
+    StructField("name", StringType(), True)
+])
+
+# Create a DataFrame using the defined schema
+data = [[1, "Alice"], [2, "Bob"]]
+df = spark.createDataFrame(data, schema=schema)
+df.printSchema()
+
+
+--Java spark
+import org.apache.spark.sql.types.StructType;
+import org.apache.spark.sql.types.StructField;
+import org.apache.spark.sql.types.DataTypes;
+import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.RowFactory;
+import org.apache.spark.sql.Row;
+import java.util.Arrays;
+import java.util.List;
+
+// Assume 'spark' is an existing SparkSession
+StructType schema = new StructType(new StructField[]{
+    DataTypes.createStructField("id", DataTypes.IntegerType, true),
+    DataTypes.createStructField("name", DataTypes.StringType, true)
+});
+
+// Create data rows
+List<Row> data = Arrays.asList(
+    RowFactory.create(1, "Alice"),
+    RowFactory.create(2, "Bob")
+);
+
+// Create a DataFrame using the defined schema
+Dataset<Row> df = spark.createDataFrame(data, schema);
+df.printSchema();
+
+
+RDD - resilient distributed dataset
+its spark core abstraction for distributed data, its low level, parallel,  immutable, resilient(data lineage) and distributed. 
+Operatios on RDD transformations and actions. 
+Pros - more control over data, works well for unstructured data, fault tolerant with data lineage and flexible. 
+		Type safe compile time type safety in statically typed languages like java and scala
+Cons - Spark provides lacks optimization for query execution and does not support optimization features like predicate pushdown. 
+		coding in RDD is complex as high level api's not available. 
+		RDD - how to do - focus how you reach to result.
+		DF and Dataset - Waht to do - focus on what results wnated		
+Unstructured data will perform better in RDD form. as there is no metadata for structured data so SQL optimization will not come into picture. 
+
+
+
+different way to create RDD
+Parallelizing an existing collection in the driver program.
+	data = [1, 2, 3, 4, 5]
+	distData = sc.parallelize(data)
+Referencing a dataset from an external storage system (like HDFS, S3, or a local filesystem).
+	distFile = sc.textFile("data.txt")
+Applying transformations on existing RDDs. 
+	lines = sc.textFile("data.txt")
+	lineLengths = lines.map(lambda s: len(s)) # lineLengths is a new RDD
+	
+
+	Create dataframe from CSV.
+-- how to read csv file into Spark
+df = spark.read.format("csv") \		"csv", "json", "parquet", "jdbc", "orc", "avro"
+    .option("header", "true") \
+	.option("skipRows", 1) \
+    .option("inferSchema", "true") \
+	.options("mode", "Permissive") \
+    .option("sep", ",") \
+    .load("path/to/file.csv")
+
+different modes - 
+FailFast(if data parsing fails(any corrupted or malformed record) then process fails, 
+Permissive(default) - if data unable to parse then sets null, 
+DROPMALFORMED - if data parsing fails then it drops entire row)
+
+CSV Files:
+	header: If true, the first line is used as column names.
+	sep (or delimiter): Sets the column separator character (default is comma).
+	quote: Sets the character used for escaping quoted values (default is ").
+	nullValue: Specifies the string representation of a null value.
+	dateFormat / timestampFormat: Defines the expected date/timestamp format in the input data.
+JSON Files:
+	multiLine: If true, a single record can span multiple lines (default is false, expecting newline-delimited JSON).
+	allowComments: Allows C++ or Java style comments in JSON files.
+Parquet Files:
+	mergeSchema: Sets whether to merge schemas collected from all Parquet part-files.
+JDBC Sources:
+	url: The JDBC URL to connect to the database.
+	dbtable or query: Specifies the table name or a custom SQL query to run.
+	user / password: Authentication credentials.
+	partitionColumn, lowerBound, upperBound, numPartitions: Options to read data from a database in parallel across multiple partitions. 
+	
+	
+---How to handle corrupted data 
+how to show corrput records - df.show(truncate=false) this way it will show the bad records data in separate column "_corrupted_record"	
+how to store corrupted data - .option("badRecordsPath", path to bad records) this needs to be defined as part of spark.read.format
+
+%fs
+ls /path it shows directly file browser output. 
+
+-- how to read JSON file into Spark - (json - JavaScript Object Notation), its a semistructured data, JSON and YAML are semistructured. 
+its a key value pair , 
+A JSON document or string can start with either a curly brace { (indicating a JSON object) or a square bracket [ (indicating a JSON array). 
+These are the two primary structural containers for JSON data, with objects starting with { and arrays starting with [
+{ 
+	"id":1,
+	"name":"swap",
+	"age":40
+}
+
+[
+	{
+		"id":1,
+		"name":"swap",
+		"age":40
+	},
+	{
+		"id":2,
+		"name":"swap1",
+		"age":42
+	}
+]
+
+df = spark.read.format("json")
+.option("inferschema","true")
+.schema(schema=schema)
+.load("file_path.json")
+
+
+-- dataframe write 
+genral format for dataframewriter
+dataframewriter.format()
+.option()
+.partitionBy()
+.bucketBy()
+save()
+
+df.write.format("csv")
+.option("header","true")
+.option("mode","overwrite/amend")
+.option("path","file path to save")
+.save("path to save ")
+
+amend - add additional records at the end
+overwrite - deletes existing data and then write new data
+errorIfExist - errors if files present at path already
+ignore - it will not write new file if file is already there
+
+
+
+	
+	
+
+DataFrame (Same as database table)- It is a distributed collection of data organized into named columns. It is conceptually equivalent to a table in a relational database or a DataFrame in Python (pandas). DataFrames provide optimizations via Spark’s Catalyst query optimizer, which allows them to run faster compared to RDDs.
+Pros: High-level abstraction, supports SQL queries, and better performance through optimization.
+Cons: Less type safety as column names are not checked at compile-time (in Scala/Java).
+
+how to create DF in spark
+data = [(1,1),(1,2),(2,1)]
+schema = ['id','name']
+spark.createDataframe(data, schema)
+
+df = spark.range(1,5)
+df = spark.range(10)
+
+Dataset - Compile time type safe - available in Java and Scala only. 
+Dataset is a combination of RDD and DataFrame API, introduced in Spark 1.6, providing the benefits of both. 
+It is a distributed collection of typed objects, allowing you to work with custom Java or Scala objects with the added benefits of type-safety (compile-time type checking) 
+and Catalyst optimizations.
+Pros: Type-safe, object-oriented API with the optimizations of DataFrame.
+Cons: Not available in Python, and sometimes slower for unstructured data compared to RDDs.
+
+
+
+Directed Acyclic Graph (DAG) - 
+Lazy evaluation means that Spark does not immediately execute the transformations (such as map() or filter()) applied to an RDD or DataFrame. 
+Instead, Spark builds a Directed Acyclic Graph (DAG) of these transformations. When an action is called (like count() or collect()), Spark evaluates the DAG and optimizes the execution plan before actually performing the computation.
+each vertex is an RDD and edges represent transformations
+Benefits:
+Optimization: By building the execution plan in advance, Spark can optimize the entire computation pipeline, reducing unnecessary data shuffling and combining operations.
+Fault tolerance: Lazy evaluation makes it easier to recompute only lost data from lineage when a partition fails.
+Efficiency: Operations are only performed when needed, so transformations that are never used by an action will not be computed, saving time and resources.
+Acyclic in nature
+Every action crates 1 job each and each job has its own DAG. 
+
+
+
+
+Cache - 
+Caching (or persisting) stores the intermediate results of a DataFrame or RDD in memory across the cluster, so that future actions on the same dataset can be performed much faster without recomputation.
+Purpose:
+Improves performance when a DataFrame or RDD is reused multiple times in the same job, as the data is kept in memory rather than recomputed from the original source.
+Cache Stores the DataFrame or RDD in memory (the default storage level is MEMORY_ONLY). If the dataset doesn’t fit in memory, some partitions may be recomputed.
+
+Persist - Allows you to specify the storage level (such as MEMORY_AND_DISK, DISK_ONLY, etc.) based on your needs. This gives more control over how data is stored.
+
+checkpoint - writes dataframe to hdfs, truncation of linage, used where long chanin of processing may make executor go OOM. falut tolerent as data writtn to hdfs. 
+After a fault occurs in a step following a checkpoint, Spark will reload the data from the last successful checkpoint and re-execute transformations from that point, rather than recalculating the entire lineage from the start
+
+coalesce() vs. repartition() for Increasing Partitions
+Feature 				coalesce()												repartition()
+Purpose					Primarily to decrease partitions efficiently.			Can increase or decrease partitions.
+Shuffle					Avoids a full shuffle (narrow transformation).			Always involves a full shuffle (wide transformation).
+If target > current		Partitions will stay at the current number.				Partitions will increase to the target number.
+Data Distribution		May result in unevenly sized partitions.				Ensures roughly equal-sized partitions.
+
+Spark repartition operation does not happen on the driver. Repartitioning is a distributed transformation that involves a full shuffle of data and is executed by the executors across the worker nodes in the cluster. 
+The Spark driver is responsible for orchestrating the execution of tasks and maintaining metadata, but it does not process the actual data during distributed transformations like repartition
+
+--Partitioning vs Bucketing 
+while writting data to disk how we write it, it involvs concept of partiting and bucketing. 
+partitioning - tradeDate, buid, loaddate, featurename, source, country, region, 
+bucketing - its just a logical grouping of data. we need to tell how many buckets needs to be created. 
+bucketby will not write on file system. it needs to be written to hive table. external managed hive table. 
+repartion to number of bucket is required before bucket by, otherwise for each task it will create that many no of buckets. which is not required. 
+to perform bucketing. we need to have same no of buckets on both side, bucketing key should be same. 
+PartitionBy - low cardinality data
+BucketBy - high cardinality data ( where if we partionBy then lot many smaller files will get created) , 
+particularly for joining large tables on common high-cardinality columns.
+BucketBy helps avoid the "small files" problem, whereas improper partitionBy can create too many small files.
+BucketBy: When performing frequent, large-scale joins on a specific column (e.g., joining two massive tables on customer_id).
+Combination: For maximum performance, use both by first partitioning (for filtering) and then bucketing (for joins). 
+bucketPrunning - avoid buckets not required for join condition, same like partitionPrunning. 
+
+df.write.format("csv")
+	.option("header", "true")
+	.option("mode", "overwrite")
+	.option("path", "/abc/pwr")
+	.partitionBy("country", "gender")
+	.save()
+	
+df.write.format("csv")
+	.option("header", "true")
+	.option("mode", "overwrite")
+	.option("path", "/abc/pwr")
+	.bucketby(3, "country")
+	.saveAsTable("bucket_by_country")
+
+Transformation and Actions
+
+Transformation - 2 ways to do transformations 
+1. Dataframe API
+2. Spark SQL
+
+Narrow Transformations - does not depend on any other partitions
+filter, select, union, map
+
+Wide Transformations - depend on other partitions
+groupBy, aggregation, join, reduceBy, distinct, 
+
+Actions - 
+read, inferschema, count, show, collect, 
+
+mapPartition vs glom
+glom - glom() transforms each partition into a tuple (immutabe list) of elements. Creates an RDD of tuples. One tuple per partition. 
+workers can refer to elements of the partition by index. but you cannot assign values to the elements, the RDD is still immutable. It does not suffle data across partitions. 
+
+PySpark 			glom() 																			mapPartitions()
+Input				Takes no function as an argument.												Takes a function that operates on an iterator of elements.
+Output Type			Returns an RDD where each element is 											Returns an RDD of individual elements produced by the applied function.
+					a list (or tuple) containing all elements of an 
+					original partition.	
+Primary Use			Primarily for inspecting the data distribution across partitions				Primarily for efficient data transformation, especially when a heavy initialization (like a database connection)
+					or when you need to perform an operation on the entire partition 				needs to be done only once per partition, not per element.
+					as a single collection (e.g., sorting within a partition).	 
+Memory				Materializes the entire partition into a single list in memory, 				Processes data lazily using an iterator, allowing for better memory management and helping to avoid OOM errors.
+					which can lead to Out Of Memory (OOM) errors if partitions are large.	
+
+
+
+Window functions - 
+It perform calculations across a set of table rows that are somehow related to the current row.
+window functions do not group the result set into a single row per group. They are beneficial for running totals, ranking, and computing moving averages.
+
+
+Spark SQL vs Dataframe API
+
+In Apache Spark, 
+DataFrame is a programming abstraction (an API) for a distributed collection of structured data, 
+Spark SQL is the module that provides the engine to execute both DataFrame API calls and SQL queries. 
+In essence, the DataFrame API and Spark SQL are two different interfaces to the same underlying optimization engine. 
+Key Differences
+Feature 						Spark DataFrame API													Spark SQL
+Interface						Object-oriented, using methods and functions in languages 			Declarative, using standard ANSI SQL syntax in string format.
+								like Python, Scala, Java, and R.	
+
+Modularity & Reusability		Easier to break logic into functions for better modularity, 		Less modular; code can become monolithic, making it harder to reuse 
+								testing, and code reuse within an application.						logic across different parts of an application.
+								
+Error Handling					Offers a degree of compile-time type safety in languages 			Errors (e.g., incorrect column names or syntax errors) are typically 
+								like Scala, catching some errors (e.g., 							only detected at runtime.
+								calling a non-existent function) earlier.	
+								
+Target Audience					Data engineers and developers who prefer a programmatic approach	Data analysts and business intelligence users who are already
+									and want more control over the data pipeline.	 				familiar with SQL for data exploration and analysis.
+									
+Readability						Can be more verbose for simple operations, but often clearer 		Generally more concise and readable for 
+								for complex, multi-step data pipelines when broken into logical 	complex aggregations and subqueries, especially for users with a SQL background.
+								steps.	
+
+
+Similarities
+Execution Engine: Both leverage the same underlying Catalyst Optimizer and Tungsten execution engine to generate an optimized physical plan for query execution, 
+so there is generally no significant performance difference for equivalent logic.
+
+Lazy Evaluation: Operations in both are lazily evaluated, meaning execution doesn't start until an action (like show() or collect()) is called.
+
+Data Abstraction: Both operate on the concept of a structured, tabular dataset, similar to a relational database table, providing a schema for the data. 
+
+When to Use Which
+The choice depends on the use case, team skill set, and preference for engineering best practices. 
+Use the DataFrame API for complex business logic, reusable and unit-testable code, and modular data pipelines. It integrates well with general programming best practices.
+Use Spark SQL for ad-hoc queries, aggregations, or when working with teams whose primary skillset is SQL. It offers a familiar, declarative syntax that can be more concise 
+for certain operations. 
+A hybrid approach is common, where the DataFrame API is used for core engineering tasks and Spark SQL is utilized for analytics and discovery. 
+
+
+
+
+Data masking interview question
+reading csv and writting to parquet if dataset is increasing what improvement factors we would like to consider
+in case nested data what improvements required
+Machine learning model and data pipeline what things we will use to improve performance
+
+explain code and find out issues, 
+
+what file format we will use for pandas csv and writting to parquet
+
+

@@ -1,0 +1,25 @@
+LlamaIndex, LangChain, and LangGraph are distinct frameworks designed for building applications with large language models (LLMs), but they target different layers of the development stack. 
+
+Core Purposes and Focus
+	LlamaIndex (The Data Layer): Focuses primarily on data ingestion, document parsing, indexing, and advanced retrieval-augmented generation (RAG). It helps an LLM locate and reason over complex private or enterprise documents (PDFs, databases, APIs).
+	
+	LangChain (The Application Layer): Acts as a high-level, composable toolkit for general-purpose LLM application logic. It provides standardized model abstractions, prompt te			mplates, chain composition, and hundreds of integrations to build chatbots and basic tool-using agents fast.
+	
+	LangGraph (The Orchestration Layer): Built on top of the LangChain ecosystem, this is a low-level orchestration and runtime framework for complex, stateful, multi-agent workflows. It models control flow as a graph with nodes, edges, cycles/loops, durable state persistence, and human-in-the-loop gates. 
+	
+Feature             LlamaIndex                                    LangChain                                      LangGraph
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Primary Strength    Document search, indexing, and RAG pipelines  Rapid prototyping and component integration   Stateful loops, cycles, and multi-agent control
+
+Control Flow        Imperative/procedural scripts (Python)        Composable linear chains via pipe operators   Declarative stateful graphs with nodes/edges
+
+State Management    Simple pipeline states & chat memory stores   Flexible, untyped shared dictionaries          Typed, robust state management with checkpointers
+
+When to Use Which
+	Choose LlamaIndex when your main challenge is getting accurate data out of large, messy document sets or building a high-performance RAG search engine. 
+	
+	Choose LangChain when you need a broad toolkit to quickly hook models up to prompts, APIs, and simple tools for a standard application.
+	
+	Choose LangGraph when you are building advanced, iterative agents that require strict control over loops, multi-agent coordination, retries, and production-grade state persistence.
+	
+	Many modern enterprise stacks use a hybrid approach: LlamaIndex handles the knowledge retrieval, while LangGraph manages the stateful agent orchestration loop

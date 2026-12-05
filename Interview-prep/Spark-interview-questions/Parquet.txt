@@ -1,0 +1,55 @@
+Columnar file format. 
+Binary file format.
+Structured file format
+
+df = spark.read.parquet("parquet file path")
+spark.write.parquet(df, "file name and path", no of partitions);
+
+
+File 
+	magic number - "PAR1"
+	Row group 0
+		Column A
+			Page 0
+			Page 1
+		Column B
+			Page 0
+			Page 1
+	Row Group 1
+		Column A
+			Page 0
+			Page 1
+		Column B
+			Page 0
+			Page 1
+			
+Footer
+	FileMetaData
+		version
+		schema
+	Row group 0 metadata
+		start index
+		end eindex
+		num values
+		compressed/uncompressed size
+		type/path/encodings/codec
+Footer length - 4 bytes
+Magic Number "PAR1"
+
+
+Encodings
+RLE - Run length encoding
+original - aaaabbbcccccc
+RLE data - a4b3c6
+
+Bit packing - 1,2,3 can be shortened to fit into shorter datatypes instead of using larger data types like integer or long. 
+repetative values replaced by numbers 
+
+
+Compressions
+GZIP
+Snappy 
+
+
+Predicate pushdown - filter conditions pushed at the time of reading data
+Project prunning - not reuqired columns will not be read

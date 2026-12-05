@@ -1,0 +1,110 @@
+Rate limiter. 
+
+
+Requirements
+	functional requirements
+		identify users by userId, IP, API keys
+		limit number of times a user request for a service based on few rules
+		Respond users with proper response.
+		
+	scale
+		 100M DAU, 1M requests per second
+	
+	Non functional requirements
+		scalable - 1M RPS what type of application it is, like social media app,. 
+		Logging for requests for further analysis
+		CAP therom, availability >> consistency
+		low latency, <10ms response for rate limiting responses)
+		
+	
+
+Entities
+	Request
+	Cleint - userid, ip, api key
+	Rules (100 requests per second)
+	
+
+Api/ System interface
+	isThisRequestAllowed(Request, Rule) -> {allowed: boolean, remaining : number, resetTime: timestamp}
+	
+
+Data flow/ System Flow
+	1. where my rate limiter should reside in our architecture
+	2. how should rate limiter identify client, requests, users?
+	
+	Microservice architecture
+	
+	
+****	Client ------------------------>>> API Gateway ---------------->> Microservice 1
+														|-------------->> Microservice 2
+														|
+														|-------------->> Microservice 3
+													
+													
+****	1st Approach - Rate Limiter can be part of Microservice1/2/3 itself. 
+						Extermely good response as in memory, no additional network calls
+						Disadvantage is no global picture, User can do lot of request for Microservice 1 and then lot of request to Microservice 2
+		
+		Client ------------------------>>> API Gateway ---------------->> Microservice 1 (rate limiter)(Separate each MS gets its own rate limiter)
+													|-------------->> Microservice 2 (rate limiter)
+													|
+													|-------------->> Microservice 3 (rate limiter)
+
+****	2nd Approach - Make rate limiter a common component, all microservices will call this separate rate limiter component to check for request. 
+						this enables a Global picture but a aditional latency will be introduced. 
+						
+																								
+		Client ------------------------>>> API Gateway ---------------->> Microservice 1--->-|
+													|-------------->> Microservice 2 ------>-|------>>> Rate limiter (Common rate limiter for all Microservices)
+													|										 |
+													|-------------->> Microservice 3 	--->-|
+
+													
+****	3rd Approach - Rate limiter sits in API gateway, its the first door so troublesome requests stopped at this place at start only.
+
+		Client ------------------------>>> API Gateway ---------------->> Microservice 1
+										(Rate limiter)|-------------->> Microservice 2
+													|
+													|-------------->> Microservice 3
+													
+			Here context for request is minimal, depend on HTTPRequest data only, Header, like URL, Session, UserId, IPAddress.
+			if you want to change rate limiting for Premium usersm then how to identify Premium user is based on Incoming request, this usually achieved using JWT tokens where in tokens its been encoded with type of user. also authenticated users can get higher rate limiting threshold than not authenticated users. 
+			
+			here in advanced impl a API gateway can be multiple, so again if rate limiter is local to API gateway then Global effect is lost. so lets keep Rate limiter in a shared cahce between all API gateways. 
+			
+			
+How to rate limit ?
+					1. Fixed window counter. - user gets n requets per window like, 100 requests per window, it resetn at start if window, window is time absed. 100 request per 1 min. 
+						diadvantage is user can make 100 request at 12.00.59 and then 12.01.01, so making lot of requets in 2 sec, otherway is starvation, like you did 100 request at start now you need to wait for another 59 seconds for another quota to be available
+					2. Sliding window log - it smooths out earlier issue. like user can have 100 request in last 1 rolling window. above 2 approaches needs heap to store which user at which wondow making how many request, so it eats up lot of memory. 
+					3. Sliding window counter - instead of requests it maintans counter, so approximately it can calculate how many remaining requests are left with
+					4. Token bucket - Tokens added to bucket at a steady rate, and tokens are getting consumed from bucket. it handles burst request = bucket size. 
+						it also gives a steady rate of request that user can maintain. 
+
+Implementation - for approach 4. 
+							Ratelimiter using Redis - steps
+										1. request comes in
+										2. gateway fetch tokenand last_refill_time from redis 
+										3. update count based on rate and last refill
+										4. Responds pass or fail based on if token count > 0
+										5. update bucket status
+										
+Response : 
+				if user request avobe limite then a proper response can be given that try again after some time. 
+				Queuing of users to make token available is some waht premium implemenations. 
+				
+				Response code - 429 -- Too many requests. 
+		
+High level design 
+
+Deep dive and questions
+
+touch on non functional requirements. 
+Scale - for havign 1M RPS - as Redis can scale upto 100K RPS, then shard the Radis impl, so add 10 more Redis instances. now issue is how API gateway will know which Redis to connect to check for particular user. so ShardKey is imp here, so user based Sharding is required, a consistent hashing is required. Redis cluster helps you out in doing all that. it internally uses Hashslots. 
+
+Availability - if Redis fails, or any single point of failure. option is fail open or fail close. like if rate limiter is down then allow all requests or close all requests. this needs to a business decision. instead of all open or all close alternate option can be adopted as fallback option can be used where a static rule table can be kept on APIGateway which can be used for doing rate limiting. 
+
+How to maintain dynamic rules for rate limiting. 
+
+
+

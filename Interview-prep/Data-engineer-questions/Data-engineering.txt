@@ -1,0 +1,985 @@
+Data Engineering
+
+A data engineer -  focuses on building and maintaining data infrastructure—pipelines, storage systems, and data platforms that make data reliable and accessible.
+A data scientist - uses that prepared data to build models, perform statistical analysis, and generate insights.
+
+Data modeling
+Snowflake schema vs Star schema
+- Star schema and snowflake schema are data modeling techniques for data warehouses.
+- Star schemas use a central fact table surrounded by denormalized dimensions for faster, simpler queries
+- Snowflake schemas normalize dimension tables into multiple related tables to reduce redundancy, optimizing storage but increasing join complexity
+
+Structure: 			Star is "flat" with direct links; Snowflake is normalized with branched, hierarchical dimension tables.
+Query Performance: 	Star is generally faster due to fewer joins.
+Data Redundancy: 	Star has higher redundancy; Snowflake reduces it.
+Complexity: 		Star is easier to understand/design; Snowflake is more complex.
+Use Cases: 			Star is ideal for BI tools/reporting; 
+					Snowflake is better for large, complex, or hierarchical data, when storage constraints are critical or when managing complex hierarchies.
+
+snowflake schema further normalizes to star schema
+as we normalize we save on storage cost but query performaces are slower
+as we denormalize we improve on query perfromance but increase on storage cost
+
+Star Schema
+A central fact table contains metrics (e.g., sales amount) and foreign keys connecting directly to denormalized, comprehensive dimension tables (e.g., product name, category, and brand in one table). 
+Pros: Simpler queries, faster performance.
+Cons: Higher data redundancy. 
+
+Snowflake Schema
+A central fact table connects to normalized dimension tables, which further branch out into sub-dimension tables (e.g., product table links to a separate category table). 
+Pros: Efficient storage, better data integrity.
+Cons: More complex, slower queries due to more joins. 
+
+Galaxy schema - Multiple Fact tables that share common Dimension tables (also called a Fact Constellation). It is designed for complex, enterprise-wide analytical needs. data redundancy - Moderate to Low. query performance - Variable (highly dependent on the complexity of the query). 
+data maintaince - Highly complex (best suited for large, mature data teams. Used for - Enterprise environments with multiple overlapping business processes (e.g., Sales and Shipping)
+
+Star schemas are denormalized for faster reads and aggregations (OLAP). Snowflake schemas are normalized to save storage. You denormalize to optimize read query performance, especially in modern cloud data warehouses like Snowflake, BigQuery, or Redshift, where storage is cheap but compute is expensive.
+
+-------------------------------------------------------
+Explain normalization and denormalization and when to use them in a data warehouse
+Normalization reduces data redundancy by breaking data into smaller, linked tables to ensure integrity, while denormalization intentionally introduces redundancy by merging tables to improve read speed. 
+In data warehousing, normalization is used for staging/loading to maintain data accuracy, whereas denormalization (via star schemas) is used for reporting to optimize query performance
+
+Normalization in a Data Warehouse (OLTP)
+What it is: 	The process of organizing data into multiple related tables (e.g., 3NF) to minimize redundancy.
+When to use: 	Used during the ETL (Extract, Transform, Load) phase, specifically in Data Staging Areas or when creating a Data Warehouse Normalized Core (like an ODS or Inmon approach) to ensure data consistency, minimize anomalies, and maintain integrity.
+Pros: 			***High data integrity***, efficient updates. used in OLTP where data accuracy and consistency is imp
+Cons: 			Requires complex JOIN operations, which can slow down analytical queries. increased no of tables
+
+Denormalization in a Data Warehouse (OLAP/BI)
+What it is: 	The process of combining tables to reduce JOINs, storing redundant data to speed up reads.
+When to use: 	Used in the Data Presentation Layer or Data Marts (specifically Star Schemas) for OLAP (Online Analytical Processing) and business intelligence reporting. It is essential for queries needing rapid response times over massive datasets.
+Pros: 			Fast read performance, simplified queries. reduced no of tables, used in OLAP where query performance is imp. 
+Cons: 			Increased storage needs, **risk of data inconsistency**, complex updates. 
+
+Key Takeaway: Normalize during the initial ingestion phase for data quality, and denormalize in the final reporting layer to deliver fast performance for analytics
+
+3 forms of normalizations - Normalization reduces redundancy
+
+1NF - 	a table contains a PK
+		a column should not contains multiple values, like address contains street, town, district, country and zipcode. they should split to diff columns
+		a table contains uniq rows
+		
+2NF - each non key column should be dependent/ related to PK
+	if PK is composite key then non key column should not be depend on 1 part of compposite key
+	e.g(studentid, courseid) as PK then student info related to studentId but not related to Coarse should not be present in table. 
+		
+3NF - 	each non key column should not transitively depend on PK, there should not be transitive dependancies in table. 
+		Example: Consider a table with (StudentID, CourseID, Instructor). If Instructor depends on "CourseID", and "CourseID" depends on "StudentID", then Instructor indirectly depends on "StudentID", which violates 3NF. To resolve this, place Instructor in a separate table linked by "CourseID".
+
+		
+Datawarehouse maintain 2 separate list of table, first is for data ingetion(staging layer) and other set is for data analytics(presentation layer)
+data ingestion layer follows normalization process, confirms the data integrity, provides update functionality. 
+data analytics or presentation layer provides more denormalized tales, optimized for faster queries. 
+-------------------------------------------------------
+
+Data Lake: Stores massive amounts of raw, unstructured data in its native format for machine learning and big data exploration.
+		Primary Role: Raw data storage and advanced machine learning (ML) workloads.
+		Structure: Unstructured, semi-structured, and structured data.
+		Data Flow: Schema-on-read (data is analyzed and structured as it is read from storage).
+		Use Case: AI training, IoT streaming, and massive datasets that don't fit into traditional tables.
+		Platforms: Amazon S3 and Azure Data Lake
+		
+Data Warehouse: A centralized repository of highly structured, processed data optimized for analytics and business intelligence (BI).
+		Primary Role: Enterprise reporting, historical analysis, and BI.
+		Structure: Strictly structured and processed data.
+		Data Flow: Schema-on-write (data is cleaned, transformed, and structured before it is loaded via ETL).
+		Use Case: Corporate dashboards, financial reporting, and cross-departmental metrics.
+		Platforms: Google BigQuery and Amazon Redshift.
+		
+Data Mart: A scaled-down, department-specific subset of a data warehouse designed for a single team (e.g., Finance, Marketing).
+		Primary Role: Fast, localized access for specific business units.
+		Structure: Highly structured subset of a central data warehouse.
+		Data Flow: Extract, Transform, and Load (ET) from the central data warehouse to a local department environment.
+		Use Case: Giving the sales team a localized repository of CRM data to track their performance without wading through company-wide operational data.
+		Platforms: Snowflake Data Marts.
+		
+Data Lakehouse: A modern hybrid combining the cheap, flexible storage of a data lake with the structure, reliability, and fast querying of a data warehouse.
+(modern data strage combining both Data lake and Data warehouse)
+		Primary Role: Unified architecture for both complex BI and AI workloads.
+		Structure: Supports raw files alongside ACID (Atomicity, Consistency, Isolation, Durability) transactions for structured tables.
+		Data Flow: Combines ETL/ELT flexibility to allow direct querying on object storage without separate transformation pipelines.
+		Use Case: Organizations looking to eliminate the maintenance of running a separate data warehouse and data lake side-by-side.
+		Platforms: Databricks Delta Lake
+		
+Data Mesh : 
+
+-------------------------------------------------------
+
+ETL vs ELT
+ETL (Extract, Transform, Load)
+Process: Data is extracted, transformed in a separate processing engine (or staging area), and then loaded into the target data warehouse.
+Pros: High compliance and data security (sensitive data is masked before loading), highly refined data, ideal for legacy systems.
+Cons: Slower loading times, rigid architecture, scaling can be difficult, higher latency.
+Best for: Small-to-medium datasets, structured data, high privacy compliance needs, and systems where storage is limited
+
+ELT - 
+Process: Data is extracted and immediately loaded (often in raw form) into the data warehouse (e.g., Snowflake, BigQuery). Transformation happens inside the destination.
+Pros: Much faster ingestion, high flexibility to handle unstructured/semi-structured data, utilizes the speed of modern cloud platforms.
+Cons: Requires high-performance target systems (cloud warehouse), raw data in the warehouse may require robust governance.
+Best for: Large, unstructured datasets, modern cloud-based data warehouses, big data, and real-time analytics.
+
+Key Differences 
+Transformation Location: ETL uses a separate server; ELT uses the target data warehouse.
+Data Type: ETL is best for structured; ELT handles structured and unstructured.
+Speed: ELT is generally faster to move data, as loading isn't stalled by transformation.
+
+-------------------------------------------------------
+
+OLTP vs OLAP 
+
+					OLTP (Transaction Processing)								OLAP (Analytical Processing)
+Primary Purpose - 	Capturing day-to-day operations and transactions.			Aggregating and analyzing historical data for decisions
+Data Focus			Current, up-to-the-second operational data					Multi-dimensional, historical data
+Operations			Frequent, fast reads, inserts, and updates.					Complex, infrequent reads and aggregations (e.g., sum, average)
+Data Structure		Highly normalized (optimized for speed and integrity).		Denormalized, often in a star or snowflake schema.
+Query Response		Milliseconds.												Seconds to minutes.
+Common Use Cases	ATM withdrawals, e-commerce checkout, flight bookings.		Sales forecasting, budget planning, data mining.
+Typical Tools		MySQL, PostgreSQL, Oracle, SQL Server.						Snowflake, Amazon Redshift, Google BigQuery, ClickHouse.
+
+
+-------------------------------------------------------
+SQL databases are relational, schema-based, and ideal for structured data and complex queries.
+
+NoSQL databases - are schema-flexible and designed to handle large volumes of semi-structured or unstructured data.
+
+
+-------------------------------------------------------
+
+Sharding vs Partitioning - 
+sharding is a way to distribute data over multiple servers, may be gographically at a different locations as well, its a true horizontal scaling. 
+
+Partiting - it is perfromed on 1 database server, data divided for faster query perfromance, removing unrequired data from processing, 	 
+Partitioning divides a single logical database or table into smaller, independent pieces to make maintenance easier and speed up queries.
+Scope: Local to one server.
+Scalability: Limited by the hardware capacity (CPU, RAM, storage) of that single server.
+Common Use Cases: Speeding up focused queries (e.g., querying only data from the current year) and making backups or indexing faster.
+Types:
+Horizontal: Splitting rows across different tables (e.g., splitting by user region).
+Vertical: Splitting columns (e.g., putting infrequently accessed text columns in a separate table
+
+Sharding is a type of horizontal partitioning, but it spreads those partitions across distinct physical servers or database clusters. It is primarily used to achieve true horizontal scalability.
+Scope: Distributed across multiple servers.
+Scalability: Nearly limitless; you can add more servers (nodes) as your application's data and traffic grow.
+Common Use Cases: Global or massive-scale applications (e.g., global e-commerce platforms or social networks) that experience high read and write loads.
+Challenges: More complex to manage. Joining data that lives on different servers is much more difficult, and maintaining data consistency is harder
+-------------------------------------------------------
+
+Batch processing vs Stream processing
+
+Stream processing - processing each event at a time as and when it arrives, 
+some times micro batching concept is used to accumalate events for small duration of time and process them together. 
+in near real time processing, a event as soon as arrives it processes. log event analysis, micro batching trades processing for accounting(flume is used)
+
+In match processing - accumalated data processed at a time, trade data, orders data processing for risk calculations. 
+
+-------------------------------------------------------
+Queue vs Topic - 
+
+Queue is one to one communication, 1 producer and 1 or set of consumers, messages remians on queue till the time consumer consumes it and process it. 
+Topics are one to many, pub-sub type communication. multiple receivers receives same message at same time. if receiver is not active at the time of broadcast messages will be lost. 
+Queue as persistance backend to store the messages, Topic does not have any persistance storage
+
+there are 4 types of queues
+Simple Queue, Circular Queue, Priority Queue, and Double-ended Queue
+
+-------------------------------------------------------
+Data quality validation techniques, How Do You Validate Data in a Pipeline
+- Validation checks, mandatory columns getting populated, CDE checkes. 
+- Deduplication, distinct, unique records storage
+- Handling missing or invalid values - Handling null values using fillNA, replacing with default values, invalid characters, formats, date formats rectified. 
+- Monitoring anamolies - checking out bad record counts from each feeds, keep thresholds for it, re fetchthe data in case data quality is poor, file load completeness check, CRC validation for corrupt file handling, comparing daily volume vs avg dailye volume check. 
+- data accuracy, completeness, and consistency.
+Data validation ensures that data entering the pipeline meets predefined quality standards, preventing errors or inconsistencies downstream.
+what is Dead Letter Queues 
+
+Example Use Case:
+A Python script validates incoming datasets for a data warehouse. It checks for:
+
+Missing values in critical columns.
+Mismatched data types (e.g., numeric data in a text field).
+Outliers in numerical columns using statistical thresholds.
+Key Validation Steps:
+
+Schema Validation:
+
+Ensure data conforms to the expected schema (e.g., field names, data types).
+Example: Using Apache Avro to enforce schema consistency.
+Range and Boundary Checks:
+
+Validate numerical fields fall within acceptable ranges.
+Example: Ensuring transaction amounts are greater than zero.
+Completeness Checks:
+
+Verify no critical fields are missing.
+Example: Checking that every sales record has a non-null order ID.
+Business Rule Validation:
+
+Ensure data aligns with domain-specific rules.
+Example: Checking that dates are not in the future for historical sales data.
+-------------------------------------------------------
+
+What is Data Anonymization, and Why is it Critical?
+Definition:
+Data anonymization is the process of removing or obfuscating personally identifiable information (PII) from datasets to ensure privacy and security while retaining the data’s utility for analysis.
+
+Example Use Case:
+Suppose a company wants to analyze user behavior to optimize its product offerings. Before sharing this data with the analytics team, the company anonymizes sensitive details like user IDs, phone numbers, and addresses by replacing them with hashed values or generalized data.
+
+Key Techniques:
+
+Masking: Replacing PII with a placeholder or fake values (e.g., replacing names with pseudonyms).
+Aggregation: Grouping data to prevent identifying individuals (e.g., showing only age ranges instead of specific ages).
+Tokenization: Replacing sensitive data with tokens linked to the original data stored in a secure environment.
+Differential Privacy: Adding statistical noise to datasets to obscure individual-level information.
+
+Why Critical?
+
+Compliance with Privacy Regulations: Data anonymization ensures adherence to laws such as GDPR, CCPA, and HIPAA that mandate protecting user privacy.
+Security: Prevents misuse or unauthorized access to sensitive information during data sharing or processing.
+Trust: Builds user confidence by safeguarding their personal data.
+
+-------------------------------------------------------
+
+Slowly Changing Dimensions (SCD): Explain the difference between SCD Type 1, Type 2, and Type 3. When would you use each?
+slow changing dimesion is like Dimesion changing slowly like price, 
+Type 1 - Updated values will be directly updated into main table, no history no backup
+Type 2 - Updated values will be inserted into same table but a version will be maintained. like adding additional row into existing table. 
+Type 3 - updated values will be inserted into table but as a column, so table will contain old and new values as separate column. 
+Type 4 - preious values will be maintained into separate table as history table, new value will be maintaned into main table
+
+use cases - generate history lineage, for analytics, price change vs volume change analysis. Audit and reporting purpose. 
+
+-------------------------------------------------------
+Early Arriving Facts: How would you handle a fact record that arrives in your data warehouse before its corresponding dimension record?
+follow 3 architecture pattern
+1. The "Unknown" Placeholder Pattern (Best for Immediate Reporting) - Keep a dummy/placeholder dimesion entry, as -1, unknown/ NA. insert dimention with this surroagate key. when actual dimension entry comes then replace fact table value with this actual business value. a update script can be written for this. 
+2. Suspense / Error / staging Table Pattern - insert Fact entry into a suspense/error/staging entry table, when relating Dimension entry receives, remove entry from suspense table and insert into main table. a update script can be written for it. 
+3. Natural Key Retention in Fact Tables - Store the dimension’s business key directly in the fact table, rather than relying solely on the surrogate key.
+it saves later on update script execution effrots to update surrogate key by natural key. 
+
+Never drop the fact:
+Standardize your defaults:
+Use a retry mechanism:
+-------------------------------------------------------
+Medallion Architecture: Explain the purpose of Bronze, Silver, and Gold layers. What transformations occur at each stage
+The medallion architecture is a data design pattern used to logically organize data in a lakehouse. It progressively improves data structure and quality as it moves through three layers: Bronze (raw), Silver (cleansed/integrated), and Gold (business-ready). It is widely used in modern cloud analytics platforms.The data flows through a step-by-step refinement process—often called a "multi-hop" pipeline:
+	Bronze Layer (Raw Data): The landing zone for all raw data ingested from source systems (e.g., IoT devices, CRMs, APIs). It retains the data in its original format with no transformations. This layer acts as a historical record of truth and allows for easy reprocessing.
+	
+	Silver Layer (Cleaned & Integrated Data): The operational core of the data lakehouse. Bronze data is scrubbed, deduplicated, validated, and transformed into structured tabular data. This layer provides an enterprise-wide "single source of truth" and feeds the Gold layer.
+	
+	Gold Layer (Aggregated & Curated Data): Highly refined and aggregated data tailored for downstream analytics, Business Intelligence (BI) dashboards, and machine learning models. Data here is modeled to map directly to specific business domains and needs.
+	
+	Key Benefits
+	Gradual Refinement: Breaks complex data transformation into manageable, logical steps.
+	Source of Truth: Preserves the original raw data in the Bronze layer, ensuring you can always recreate downstream datasets if business rules change.
+	Unified Structure: Replaces siloed data with a single, highly scalable architecture
+
+-------------------------------------------------------
+How do you handle schema evolution in a Data Lake/Lakehouse architecture without breaking downstream production dashboards?
+
+Handling schema evolution in a Lakehouse (Delta Lake, Apache Iceberg) without breaking dashboards requires a Medallion Architecture to isolate raw data from analytics, combined with schema enforcement and abstract viewing layers.
+Here is the exact strategy to prevent pipeline breakages and dashboard downtime:
+
+1. Decouple via Medallion Architecture
+	Isolate your ingestion from your reporting to absorb upstream changes.
+		Bronze Layer (Raw): Ingest raw data exactly as it arrives, typically stored as JSON or unstructured blobs. Schema evolution here shouldn't crash your pipelines; rely on schema-on-read or schema-on-write without rigid enforcement.
+		Silver Layer (Curated): Map, clean, and enforce types on the raw data. This is where you resolve structural changes (e.g., handling new or renamed columns).
+		Gold Layer (Production/Analytics): Serve metrics, facts, and dimensions to your BI tools (e.g., Tableau, PowerBI, Superset) from highly optimized tables.
+
+2. Leverage Table Formats for Non-Breaking Changes
+	Modern lakehouse table formats handle additive changes automatically without requiring full table rewrites.
+	Automatic Evolution: Use built-in features like Delta Lake's mergeSchema = true or Apache Iceberg’s implicit schema evolution.
+	Safe Additions & Re-namings: Adding columns or renaming them can be done seamlessly. Dropping columns or changing datatypes (e.g., String to Integer) is dangerous and breaks downstream compatibility.
+	Handling Drops safely: Instead of deleting a column physically, flag it as DEPRECATED in your metadata so existing queries still resolve.
+	
+3. Use an Abstract View Layer for Dashboards
+	Never point BI tools directly to your underlying Gold tables. If the table's schema fundamentally changes, the dashboard breaks.
+	Define Views: Create a specific "Dashboard View" (e.g., CREATE VIEW prod_sales_view AS SELECT col_a, col_b FROM prod_sales_table).
+	Maintain Backward Compatibility: If an upstream system drops a column X and replaces it with Y, write your view layer to handle the translation: SELECT coalesce(Y, X) AS X .... This ensures dashboards querying column X continue working normally.
+	
+4. Implement Data Contracts and Schema Validation
+	Shift from reactive fixes to proactive alerts to catch changes before they reach your data warehouse.
+	Data Contracts: Establish strict contracts with upstream source application teams so they cannot push breaking schema changes without prior notice.
+	Schema Registries: Use schema registries (like Confluent Schema Registry for Kafka) to enforce strict backward compatibility (e.g., FORWARD_TRANSITIVE or FULL_TRANSITIVE rules).
+	Automated Testing: Run expectations frameworks (such as Great Expectations or Databricks Expectations) as part of your Bronze-to-Silver ETL. If a critical column goes missing or changes its type, halt the pipeline and alert the data team before Gold tables and dashboards are update	
+-------------------------------------------------------
+Data Deduplication: How would you design a system to deduplicate streaming data in real-time?
+
+Designing a real-time streaming deduplication system requires balancing state retention (memory limits) with processing latency (speed). The most robust approach uses a stream processing framework (like Apache Flink) integrated with partitioned state storage (like Redis or RocksDB) to track unique message IDs, bounded by time-based watermarks.
+A production-grade deduplication system is built in four sequential layers:
+1. Pre-Filtering (Probabilistic) - Before hitting heavy state storage, pass incoming events through a Bloom Filter or Cuckoo Filter.
+	Why: These data structures have a tiny memory footprint. They can definitively state if an event has never been seen before, allowing you to instantly drop true duplicates.
+	Action: Pass only potentially new events (and false positives) to the state store.
+2. State-Based Deduplication (Exact)For events that bypass the pre-filter, use a distributed streaming engine like Apache Kafka Streams or Apache Flink to handle exact matching.
+	Key Identification: Extract a deterministic unique key or composite payload hash.
+	Distributed State Store: Query a low-latency, distributed key-value store (like Redis or local RocksDB) to check if the key was recently processed.
+3. State Management & Bounded Lifecycles - Streaming data is infinite, so your state store will eventually run out of memory.
+	Time-to-Live (TTL): Set a TTL on every stored key (e.g., 24 hours) so old keys automatically expire.
+	Watermarking: Use temporal watermarks to track the progress of the event time. Once a watermark passes a specific threshold, remove all records older than that watermark from the state manager.
+4. Downstream Handling & Sinks - Once an event is identified as unique, it flows to your data warehouse or storage layer.
+	Idempotent Sinks: Ensure your downstream destination is idempotent (e.g., using Delta Lake tables or Google BigQuery MERGE operations). If late-arriving or misrouted duplicates slip through, the database upserts or overwrites them rather than creating duplicate
+
+Bloom Filters and Cuckoo Filters are highly space-efficient probabilistic data structures used to test whether an element is a member of a large set. Both are incredibly fast and memory-efficient but trade away 100% accuracy, meaning they can report false positives (claiming an item exists when it doesn't) but never false negatives. both uses hash function technique for this. 
+-------------------------------------------------------
+
+What Is Data Cleansing, and How Would You Approach It?
+
+Data cleansing (or data cleaning) is the process of detecting and correcting or removing corrupt, incorrectly formatted, duplicate, or incomplete data from a dataset. The goal is to ensure the data is accurate, consistent, and reliable for business intelligence and analytics.Here is a practical, step-by-step approach to tackling data cleansing:
+1. Assess and Understand the Data 
+	Data Profiling: Run preliminary checks (e.g., summary statistics, frequency counts, and missing value percentages) to understand the structure of the dataset and identify glaring issues.
+	Define Requirements: Keep the end goal in mind. Know exactly what questions the data needs to answer to prioritize what needs fixing.
+2. Remove Irrelevant and Duplicate Data
+	Irrelevant Data: Drop columns or records that do not serve your analysis. For example, if you are analyzing user behavior in Pune, removing irrelevant geographic columns from a global dataset streamlines processing.
+	Duplicates: Search for exact or partial row duplicates (e.g., a customer accidentally submitting an order form twice) and remove them so they do not artificially skew your metrics.
+3. Handle Structural and Formatting Errors
+	Standardize Naming/Formatting: Unify date formats (e.g., converting everything to YYYY-MM-DD), capitalize strings consistently, and remove trailing spaces.
+	Typographical Errors: Look for inconsistent naming conventions (e.g., "Ltd.", "Limited", and "LTD") and map them to a single standard label.
+4. Address Missing Data
+	Imputation: If a column has minimal missing values, you can fill them in using statistical methods like the mean, median, mode, or forward/backward filling.
+	Dropping: If an entire row is missing a critical target variable, or if a column is missing more than 70% of its data, discard the missing rows or the entire unusable column.
+5. Identify and Manage Outliers
+	Outlier Detection: Use data visualization tools like box plots or scatter plots to identify data points that deviate significantly from the rest of the dataset.
+	Resolution: Determine if the outlier is an actual data anomaly (e.g., a massive spike in regional sales) or simply an error (e.g., a mistyped extra zero). Filter out erroneous outliers, but preserve valid extremes that provide crucial business context.
+6. Validate and Document
+	Cross-Validation: Ensure the relationships between variables make logical sense. For instance, verify that an end date always occurs after a start date.
+	Documentation: Keep a clear record of the changes made to the dataset so the cleansing process is transparent and reproducible for others
+
+
+-------------------------------------------------------
+
+Idempotency: Why is it critical to make your data pipelines and SQL scripts idempotent
+
+Idempotency is critical because it ensures that running a data pipeline or SQL script multiple times with the same input yields the same result without side effects, such as data duplication or corruption. This property transforms fragile, unpredictable workflows into resilient systems capable of handling the inevitable failures of distributed environments.Why Idempotency is Critical
+	Reliable Error Recovery: In distributed systems, failures like network timeouts or server crashes are common. If a pipeline is idempotent, you can safely retry a failed job without manually cleaning up partial data.
+	Prevents Data Duplication: Non-idempotent "blind inserts" add new rows every time they run. Idempotent scripts use logic like UPSERT or MERGE to update existing records or insert new ones only if they don't exist.
+	Simplifies Backfilling: When business logic changes or historical data needs correction, you often need to "backfill" by rerunning scripts over past dates. 
+	
+Idempotency allows you to re-execute these jobs over existing data without creating duplicates or double-counting metrics in dashboards.
+Predictable Maintenance: Data engineers can troubleshoot and rerun specific steps during maintenance with confidence that they won't corrupt the final state of the database
+
+Idempotency strategies - Best case for usage
+Upsert / Merge - Dimension tables or unique entity records
+Overwrite Partition - Large-scale time-series or batch data
+Idempotency Keys - API integrations and event-driven pipelines
+Delete and then Write Pattern - Small to medium datasets where partitioning isn't used
+-------------------------------------------------------
+
+When would you use Snowflake/BigQuery/Redshift versus an object storage solution like AWS S3 or Azure Data Lake?
+
+The choice between a cloud data warehouse (Snowflake, BigQuery, Redshift) and object storage (AWS S3, Azure Data Lake) 
+primarily depends on whether you need to process and analyze data or simply store it in its original form.
+
+Cloud Data Warehouses (Snowflake, BigQuery, Redshift)Use these when your primary goal is high-performance analytical processing and business intelligence.
+	Structured Analytics: Ideal for Structured Query Language (SQL)-based reporting, dashboarding, and complex joins across massive datasets.
+	Predictable Performance: These platforms use columnar storage and massively parallel processing (MPP) to deliver fast, repeatable query results.
+	Ease of Use: They are "fully managed," meaning the service handles indexing, optimization, and security updates automatically.
+	Specific Strengths:
+		Snowflake: Best for multi-cloud flexibility and scaling compute and storage independently.
+		BigQuery: Best for serverless real-time analytics and AI/ML integration within the Google ecosystem.
+		Redshift: Best for deep AWS service integration and high-volume structured BI.
+		
+Object Storage (AWS S3, Azure Data Lake Storage)
+	Use these as a "Data Lake" foundation for raw data retention and extreme scalability at a lower cost.
+	Raw Data Landing: Perfect for storing unstructured or semi-structured data (images, videos, logs, raw JSON) in its native format before processing.
+	Cost Efficiency: Significantly cheaper for long-term archival and "cold" storage that isn't queried frequently.
+	Machine Learning: Essential for AI/ML training where models need direct access to diverse, massive datasets rather than structured tables.
+	Infinite Scalability: Provides virtually unlimited storage without needing to manage clusters or servers.
+	
+Summary Comparison Table
+
+Feature					Cloud Data Warehouse				Object Storage
+Primary Use				Analytics, BI, Reporting			Data Lakes, Archival, AI/ML
+Data Format				Structured, Semi-structured			Any (Unstructured, raw logs, etc.)
+Query Speed				Very fast (Optimized for SQL)		Slow (Often requires external tools)
+Cost					Higher (Compute + Storage)			Lower (Storage-focused)
+Management				Managed (Automatic optimization)	Unmanaged (Self-service file structure)
+
+Pro-Tip: Modern architectures often use both. You "land" raw data in Amazon S3 (Data Lake) for cost-effective storage, then "load" or query it using Snowflake or Redshift Spectrum for fast analysis
+
+-------------------------------------------------------
+
+How do you control compute and storage costs on cloud data warehouses?
+
+Control compute costs by implementing auto-suspend policies on idle warehouses, leveraging auto-scaling to handle peak workloads without over-provisioning, and optimizing queries to prevent full table scans. Manage storage costs by configuring data retention periods, leveraging compression, and using tiered storage for historical or infrequently accessed data.
+
+Controlling Compute Costs
+	Compute is often the largest expense in a cloud data warehouse. It is heavily consumption-based, meaning you only pay for the processing power while it is actively running.
+		Auto-Suspend & Auto-Resume: Configure your virtual warehouses to automatically spin down when inactive for a brief period (e.g., 5 to 10 minutes). This prevents "vampire compute" where clusters run idly between queries.
+		Workload Isolation: Separate heavy workloads (like ETL pipelines) from user-facing analytics (like BI dashboards) by routing them to different virtual compute clusters. This prevents one massive job from degrading dashboard performance and stops small queries from unnecessarily up-scaling a large cluster.
+		Auto-Scaling Limits: Utilize auto-scaling to allow clusters to add more nodes automatically during concurrency spikes. However, carefully cap the maximum cluster size to prevent unconstrained scaling and runaway costs.
+		Query Optimization: Enforce query reviews and indexing strategies. Poorly written queries that scan massive, unnecessary partitions can cost thousands in unforecasted fees.
+		
+Controlling Storage Costs
+	Storage in modern cloud data warehouses relies on scalable object storage, making it incredibly cheap per gigabyte but prone to compounding costs if left ungoverned.
+	Data Tiering Policies: Use lifecycle and tiering rules. Move "hot" (frequently accessed) data to standard storage tiers, and automatically transition "cold" (historical, infrequently accessed, or audit) data to long-term, lower-cost storage.
+	Data Retention & Time Travel Windows: Configure strict time limits on historical backups and time-travel/fail-safe features. While these features are highly useful, retaining multiple copies of massive, daily-changing datasets for too long will drastically inflate your storage footprint.
+	Format and Compression: Ensure your data is optimally compressed. Most modern cloud data warehouses handle this automatically (e.g., columnar formats), but keeping raw source files compressed before loading them will reduce ingress and storage footprints
+
+Governance and Monitoring - to monitor and control costs
+	Cost Allocation Tags & Labels
+	Anomaly Alerting
+	Identify Unused Assets
+-------------------------------------------------------
+Apache airflow vs DBT
+How do you handle pipeline orchestration? Explain how a tool like Apache Airflow or dbt(data build tool) manages task dependencies and retries
+Pipeline orchestration is the discipline of automating, sequencing, and monitoring data workflows. It manages complex conditions like ensuring upstream data ingestion finishes before downstream transformations begin, executing retries on flaky API calls, and alerting teams if a job ultimately fails.
+Apache Airflow: The Workflow Conductor
+	Airflow serves as an overarching general-purpose orchestrator, directing the movement and processing of data across various services.
+	Task Dependencies: Airflow defines workflows as DAGs (Directed Acyclic Graphs) using Python. Tasks are represented as nodes and their relationships as edges. Dependencies are explicitly stated in the code, typically using bitshift operators (e.g., extract >> transform >> load), ensuring tasks run in a logical, non-circular sequence.
+	Retries: Airflow manages retries at the task level. You configure retry logic directly in the task arguments (e.g., retries=3, retry_delay=timedelta(minutes=5)). If a task fails, Airflow holds its state and automatically re-executes it up to the designated limit before marking it as permanently failed and triggering alerts.
+
+dbt: The Transformation Orchestrator
+	While Airflow orchestrates the whole data stack, dbt (data build tool) specializes in orchestrating the Transformation step (the "T" in ELT) directly inside your data warehouse.
+	Task Dependencies: dbt manages dependencies implicitly by analyzing your SQL queries. When you use the ref() function (e.g., SELECT * FROM {{ ref('stg_users') }}), dbt parses this and automatically builds a dependency graph so that stg_users always runs before the downstream model that references it.
+	Retries: dbt handles retries and resource management directly at the model execution level. When running a command like dbt retry, dbt picks up where the pipeline left off, specifically re-running only the models that failed in the previous execution
+	
+Feature					Apache Airflow													dbt
+Primary Scope			General-purpose scheduling, API calls, and tool coordination.	In-warehouse SQL transformations and data testing.
+Dependency Definition	Explicitly defined in Python using code and bitshift operators.	Automatically inferred via SQL logic and the ref() function.
+Retry Execution			Task-level retry attempts with configurable delays.				Node/model-level re-execution that intelligent skips previously steps.
+
+-------------------------------------------------------
+Tell me about a time you noticed an issue with data quality. How did you investigate, communicate it to stakeholders, and resolve it
+what are data quality issues?
+As data moves through your production pipelines, it meets near-countless opportunities for the quality of that data to be compromised. Data quality issues arise any time data is missing, broken, or otherwise erroneous based on the normal function of a given pipeline; and these data quality issues can arise at ingestion, in the warehouse, at transformation, and everywhere in between.
+Or the transformed data is impacted by anomalies at any point during production.Among other factors, data is considered low quality if: 
+
+The data is stale, inaccurate, duplicative, or incomplete.
+The model fails to reflect reality.
+Or the transformed data is impacted by anomalies at any point during production.
+
+common data quality issues are
+1. NULL values
+2. Schema Changes
+3. Volume issues- Too little data or Too much data
+4. Distribution errors - data skewness 
+5. Inaccurate data
+6. Data variety
+7. Duplicate data
+8. Relational issues
+9. Typing errors
+10. Late data
+
+
+-------------------------------------------------------
+Walk me through how you would work with a product manager and data scientists to design a pipeline for a new feature.
+
+Designing a pipeline for a new feature requires a highly collaborative, cross-functional approach to align business goals with technical constraints. I work in three core phases: Discovery, Design, and Delivery, ensuring all stakeholders are continuously aligned.
+1. Discovery & Alignment (The "Why")
+	Define Business Goals: I sit down with the Product Manager (PM) to understand the target user, business objectives, and success metrics (\(KPIs\)). We define what delivering value looks like.
+	Define Model Feasibility: I collaborate with the Data Scientists to translate the product vision into a machine learning or analytics task. We identify the hypotheses we want to test.
+	Resource and Risk Audit: We assess data availability, privacy constraints (e.g., PII), and whether the compute requirements are viable.
+2. Pipeline Design (The "How")
+	Data Ingestion: Together with the data scientists, I determine if we need real-time streaming or batch processing, mapping exactly where the data lives (e.g., user events, backend databases).
+	Data Transformations (ETL/ELT): We design the preprocessing, cleaning, and feature engineering steps. We establish how to handle missing values and scale variables.
+	Metrics & Feature Stores: We define how features and predictions will be stored so that both the model and the application can access them quickly (e.g., using a centralized Feature Store).
+	Feedback Loop: We design logging mechanisms to capture user interactions with the new feature, which will later be used to retrain and evaluate the model.
+3. Iteration & Delivery (The "Validation")
+	Define the Baseline: The data scientists and I establish a simple, heuristic-based baseline to measure against before building complex models.
+	Shadowing & A/B Testing: We plan a rollout strategy with the PM (e.g., a 10% rollout or shadow mode) to safely evaluate feature performance without impacting the live user experience.
+	Monitoring & Alerts: We build an alerting system for data drift, model degradation, and pipeline failures so we can catch broken predictions before the users do
+	
+	
+-------------------------------------------------------
+Data security, data masking for PII information, query on masked data, circumvent masking strategy issues. What is Data Anonymization, and Why is it Critical?
+
+Data anonymization is the process of modifying or removing Personally Identifiable Information (PII) so individuals cannot be identified. It is critical because it allows organizations to share and analyze valuable data for business insights, machine learning, and testing without violating privacy regulations like GDPR or HIPAA, and without sacrificing individual trust.
+
+The Fundamentals: Security, Masking, and Querying
+Data Security vs. Data Anonymization
+	Data security refers to the overarching protection of digital assets (e.g., encryption at rest, access controls). 
+	Data anonymization is a specific privacy technique where identifiable elements are permanently scrubbed, randomized, or aggregated so the dataset falls entirely outside of compliance scopes.
+Data Masking for PII Information
+	Data masking (or obfuscation) hides specific pieces of sensitive data by replacing them with realistic, fictitious values while preserving the original format and structure.
+	Static Masking: Creates an entirely separate, masked copy of a database (often used in non-production or testing environments).
+	Dynamic Masking: Masks the data in real-time as users request it, based on their access permissions or role (e.g., masking an analyst's view of credit card numbers to ####-####-####-1234).
+	Querying on Masked Data
+		Running analytical queries on obfuscated data without degrading system capabilities requires specific strategies:
+		Format-Preserving Encryption (FPE): Encrypts a string (like a phone number) but retains the exact format and length, allowing standard pattern-matching and string queries.
+		Tokenization: Replaces a data element with a random token mapped in a separate secure vault. This allows the database to process joins and exact-match queries using the tokens without ever exposing the raw PII.
+		Hashing: Converts PII into a unique fixed-length string using a mathematical algorithm. This enables queries that group or correlate records based on identity (e.g., grouping all activity by a specific customer) while keeping the original identity hidden.
+	
+	Circumventing Masking Strategy Issues
+		To avoid common pitfalls in your data masking and anonymization strategy, consider these solutions:
+		The Trap: 
+			Data Re-IdentificationThe Issue: Just masking a name is not enough; attackers can use "quasi-identifiers" (e.g., zip codes, birth dates) to cross-reference data and unmask identities.
+		The Fix: Implement k-anonymity and l-diversity. Ensure that at least \(k\) individuals have the exact same quasi-identifiers, and that the sensitive attributes within that group are diverse enough so that individual traits cannot be pinpointed.
+		
+		The Trap: Broken Referential Integrity
+			The Issue: Masking data inconsistently across a data warehouse or data lake (e.g., John Doe becomes A8F in one table and X92 in another) breaks joins and ruins reports.
+		The Fix: Use deterministic masking algorithms or centralized tokenization vaults so that "John Doe" is always mapped to the exact same masked value across your entire database ecosystem.
+		
+		The Trap: The Utility vs. Privacy Trade-off
+			The Issue: Heavy obfuscation or generalization (e.g., replacing exact salaries with wide ranges) can make the dataset useless for advanced analytics.
+		The Fix: Employ Synthetic Data Generation. Use machine learning tools to generate completely artificial datasets that maintain the exact same 	statistical properties and correlations as the original data, maximizing query utility while ensuring absolute privacy
+		
+Advanced PETs for On-the-Fly Masking
+Traditional DDM relies on simple redaction or substitution rules (e.g., replacing digits with asterisks). Integrating PETs into a dynamic architecture enables complex processing on hidden data:
+	Format-Preserving Encryption (FPE): FPE encrypts data on the fly while retaining its original structure and data type. For example, a credit card number dynamically processed via FPE yields a different 16-digit number, allowing legacy applications to run analytical queries without crashing.
+	Differential Privacy (DP): DP dynamically injects mathematical noise into database query responses. This ensures that while aggregate statistics (e.g., averages or trends) remain highly accurate, an administrator cannot reverse-engineer the query to identify an individual's specific record.
+	Homomorphic Encryption (HE): HE permits mathematical operations to be performed directly on ciphertext. When integrated with dynamic systems, analysts can run real-time calculations on fully encrypted data streams without decrypting them first, only unmasking the final aggregated result.
+	Tokenization: This approach substitutes sensitive production values with randomly generated, non-mathematical tokens in real time. The true relationship mapping is isolated inside a highly secure vault, allowing the dynamic system to seamlessly serve unclassified reference tokens to unauthorized applications.
+	
+Core Dynamic Masking Techniques
+	When implementing PETs at the query or proxy level, companies rely on several core text and value transformation methods to obscure data dynamically:
+	Partial Redaction: Obscuring specific sections of a string, such as transforming a phone number into XXX-XXX-1234.
+	Nulling or Blanking: Temporarily replacing sensitive fields with NULL or space characters for restricted access tiers.
+	Number Variance / Perturbation: Modifying numeric fields (like salaries or birth dates) by a random shifting percentage to prevent exact value leaks while keeping analytical utility intact.
+	Dynamic Hashing: Converting inputs into fixed-length cryptographic hashes (like SHA-256) on the fly, allowing for exact-match validation without storing or displaying cleartext		
+
+	
+	
+Circumventing data masking introduces severe security and operational risks, primarily resulting in catastrophic compliance violations, unmitigated data breaches, and compromised data integrity. Once masking is bypassed, sensitive data becomes exposed to unauthorized users or systems.
+
+Key Issues & Risks
+	Regulatory and Legal Penalties: Circumventing masking controls to access Personal Identifiable Information (PII) or Protected Health Information (PHI) directly violates strict privacy laws like GDPR, HIPAA, and PCI-DSS, resulting in massive fines.
+	Malicious Exploitation & Insider Threats: Bypassing masking layers exposes plain text data to malicious actors or negligent insiders. Unprivileged users can utilize inference or brute-force techniques to reconstruct the underlying sensitive data from query results.
+	Broken Data Integrity & Workflows: Masking systems rely on structural and relational integrity. Circumventing or altering masking methods incorrectly can corrupt data formats, break cross-database relations, and cause business applications and workflows to crash.
+	Audit Failure: Most security frameworks require audit trails and uncompromised controls. Removing or ignoring masking masks creates visibility gaps, guaranteeing failure during internal or third-party security audits.
+
+Best Practices to Prevent Bypasses
+	Organizations rely on data masking to provide functional data safely, but masking should not be used as a standalone security measure. 
+	To avoid issues:
+	Apply Principle of Least Privilege: Limit user rights in the database so that users cannot perform ad-hoc queries or extract large unmasked batches.
+	Layer Security Controls: Combine Dynamic Data Masking (DDM) with other safeguards like Row-Level Security (RLS) and robust encryption.
+	Utilize Static Masking for Testing: To provide completely safe non-production or sandbox environments, permanently replace sensitive content using Static Data Masking (SDM) before exp
+	
+Row-Level Security (RLS) is a database and data visualization feature that restricts data access based on user identity or roles. Instead of granting access to an entire table, RLS applies dynamic filters so users can only view or modify the specific rows of data they are authorized to see.
+RLS uses security policies and predicate functions to act as a dynamic gatekeeper. When a user executes a query, the system evaluates the policy and silently filters out unauthorized rows before returning the result.
+User-Specific Rules: A sales manager might see all regional data, while a local representative only sees rows belonging to their specific territory.
+Dynamic Logic: The database identifies who is querying the data (e.g., using USER_NAME() or USERPRINCIPALNAME()) and retrieves only the corresponding rows.
+
+
+-------------------------------------------------------
+Data transfer from 1 DB to other, Data transitions. 
+
+Transferring large datasets between databases requires strategies that prioritize performance, data integrity, and minimal downtime. The best method often depends on whether you are moving data within the same ecosystem (like SQL Server to SQL Server) or between different platforms (like Oracle to PostgreSQL).
+
+1. Common Transfer Methods
+	Built-in Import/Export Wizards: Tools like SQL Server Management Studio (SSMS) offer wizards to guide users through selecting sources, destinations, and 	tables without writing complex code.
+	Bulk Copy Utilities: Command-line tools such as BCP for SQL Server allow for high-speed transfers using native binary formats, which avoids common formatting errors found in text files.
+	ETL (Extract, Transform, Load) Tools: Platforms like Talend Data Integration and Informatica PowerCenter are designed for massive enterprise workloads, offering advanced data cleansing and parallel processing capabilities.
+	Database Replication Services: Cloud-native services like AWS Database Migration Service (DMS) or Google Cloud DMS can migrate data with minimal downtime by continuously synchronizing the source and target.
+
+2. Core Migration Strategies
+	Big Bang Migration: Transfers the entire dataset in one operation.
+		Pros: Simple and fast for smaller datasets.
+		Cons: Requires significant scheduled downtime.
+	Trickle/Phased Migration: Breaks the migration into smaller sub-tasks that run in parallel with the legacy system.
+		Pros: Reduces downtime and allows for testing at each phase.
+		Cons: More complex to manage and keep systems synchronized.
+	Zero Downtime Migration: Uses tools like Apache Spark or change data capture (CDC) to move bulk data while simultaneously syncing live changes.
+
+3. Performance Best Practices
+	Disable Constraints and Indexes: Replicating the structure without indexes first can significantly speed up the bulk copy process; you can re-add them once the data transfer is complete.
+	Batch Processing: Instead of one massive transaction, transfer data in smaller batches (e.g., 10,000 rows at a time) to prevent connection timeouts and memory issues.
+	
+Validation: Always run a validation step (such as row count comparisons) after migration to ensure data consistency
+
+-------------------------------------------------------
+How to handle data skewness, processign issues. "straggler nodes" or data skew in a distributed data pipeline
+In distributed data processing, data skewness occurs when data is unevenly distributed across partitions. This forces certain nodes to process disproportionately larger volumes of data, severely slowing down execution and causing these lagging instances to become straggler nodes that delay the entire system.
+Key Concepts & Issues
+	Uneven Workloads: When a dataset relies heavily on a few identical keys (e.g., millions of null values or a viral identifier), the tasks routing that data are overloaded.
+	The "Slowpoke" Effect: In distributed systems, a job is only as fast as its slowest task. If a single partition has 10x more data than others, its corresponding node will significantly lag, keeping the rest of the cluster idle while waiting for it to finish.
+	Resource Contention: Stragglers are often exacerbated by underlying hardware heterogeneity, fluctuating network traffic, or memory shortages causing excessive garbage collection.
+
+How to Mitigate Stragglers and Data Skew
+	Optimize Data Partitioning: Avoid relying on default or random keys. Instead, use salting (adding random prefixes or suffixes to keys) to artificially break up large, concentrated blocks of data and distribute them more evenly.
+	Apply Salting & Secondary Keys: For joins involving massive skew, split the skewed keys and replicate the smaller table to prevent memory bottlenecks.
+	Speculative Execution: Configure frameworks like Hadoop or Spark to monitor task progress. If a node is identified as a straggler, the system automatically spins up a duplicate of the lagging task on a healthier node, using whichever result finishes first.
+
+Dynamic Allocation & Caching: In frameworks like Spark or Flink, ensure resources are dynamically scaled
+
+Strategies for Handling Data Skew in Distributed Systems
+Handling data skew in distributed systems involves various strategies to ensure a more balanced workload and efficient resource utilization. Here are some key strategies:
+
+Data Partitioning:
+	Range Partitioning: Divide data based on ranges of values. Ensure that the ranges are well-defined to avoid imbalances.
+	Hash Partitioning: Use a hash function to distribute data across nodes. This can help achieve a more even distribution if the hash function is well-designed.
+	Composite Partitioning: Combine multiple partitioning strategies, such as hash and range, to address specific skew issues.
+
+Use Data Salting
+	Add Randomness to Keys: Modify keys by adding a random component (salting) to distribute data more evenly across partitions and reduce hotspots
+
+Load Balancing:
+	Dynamic Load Balancing: Continuously monitor and adjust the distribution of tasks based on current load and performance metrics.
+	Resource-Based Load Balancing: Distribute workloads based on the available resources of each node, such as CPU, memory, and network bandwidth.
+
+Data Replication:
+	Replication: Store copies of data across multiple nodes. This can reduce the impact of data skew by spreading read requests more evenly.
+	Sharding with Replication: Combine data sharding with replication to balance both data distribution and fault tolerance.
+
+Adaptive Query Processing:
+	Query Optimization: Use intelligent query processing techniques to minimize the impact of skewed data on query performance.
+	Workload Redistribution: Dynamically adjust how queries are processed based on the current data distribution and workload.
+
+Pre-Processing and Data Transformation:
+	Data Cleaning: Normalize and preprocess data to reduce inherent skew before distribution.
+	Data Enrichment: Transform or enrich data to make it more evenly distributable.
+
+Custom Partitioning Strategies:
+	Domain-Specific Partitioning: Implement custom partitioning schemes tailored to the specific characteristics of the data and the application's access patterns.
+
+Monitoring and Metrics:
+	Real-Time Monitoring: Continuously monitor data distribution and system performance to detect and address skew early.
+	Performance Metrics: Use metrics and analytics to identify and analyze patterns of data skew and adjust strategies accordingly.
+	
+-------------------------------------------------------
+Data updation strategy - When would you use a FULL OUTER JOIN, and what is its impact on pipeline memory/performance,  Used heavily in ETL/ELT pipelines for change data capture (CDC) to compare source and target systems. It is memory-intensive and requires a large shuffle, so you need to mention hardware resource considerations or incremental processing alternatives. What is Change Data Capture (CDC), and why is it important?
+
+
+Use a FULL OUTER JOIN when you need a complete dataset from two tables, combining all matching and non-matching rows from both sides. It is primarily used for data auditing, finding gaps/orphaned records (like items with no sales or users with no orders), and merging disparate systems.Here are the specific, real-world scenarios where you should reach for a FULL OUTER JOIN:
+1. Identifying Missing or Orphaned Data (Gap Analysis) - When you want to see all the overlaps as well as the stragglers, a full join will place NULL values where data is missing in either table.
+	Use Case: Comparing an Orders table and a Customers table. This helps you instantly spot customers who haven't placed any orders, or orphaned orders in the system that aren't linked to a valid customer profile.
+2. Data Reconciliation & Synchronization - When migrating or syncing data between two independent systems, records can easily fall out of sync.
+	Use Case: Comparing a CRM user list against an active Billing/Subscription system list. You can use a full outer join to see users in the CRM who haven't been created in the billing system, and vice versa.
+3. Merging Disparate Lists - When combining lists from different databases that track the same entity but may not share identical records.
+	Use Case: Combining a Legacy Employee Directory and a New HR System. You will see both the shared employees and any new or departing employees exclusive to either list.
+4. Continuous Time-Series Reporting - When you need to ensure an entry exists for every single interval on a graph or report, whether a transaction happened on that date or not.
+	Use Case: Mapping daily Sales Transactions against a master Calendar Table. A full outer join ensures that even days with zero sales show up in your final dataset rather than being skipped completely
+
+
+-------------------------------------------------------	
+What is CDC
+
+In data engineering, Change Data Capture (CDC) is a design pattern used to track and capture row-level modifications (inserts, updates, and deletes) in a source database. Instead of reloading entire tables, CDC incrementally streams only the modified data, ensuring downstream systems stay synchronized in near-real time.
+Why is CDC Used?
+	Eliminates Full Table Scans: Moving large datasets repeatedly wastes computing power. CDC extracts only the "deltas" (changed data), saving massive amounts of bandwidth and query time.
+	Captures Deletes: Traditional methods (like checking for newly added timestamps) usually miss deleted records. CDC explicitly logs these deletion events so downstream data stays perfectly reconciled.
+	Real-Time Analytics: It fuels modern streaming architectures, data lakes, and AI models by ensuring they are powered by current data rather than delayed overnight batch loads.
+	
+Common Implementation Methods
+	Log-Based CDC (Preferred): This is the most efficient and robust approach. It continuously reads the database’s native transaction logs (e.g., PostgreSQL Write-Ahead Logs or MySQL binary logs). It imposes virtually zero performance load on the operational database.
+	Trigger-Based CDC: Uses database triggers to execute a piece of code whenever an insert, update, or delete occurs, writing the changes to a side table. While relatively easy to set up, it can slow down the operational database.
+	Timestamp/Column-Based CDC: Queries the source database for rows with a last_updated timestamp later than the previous sync. This method is simple but less reliable, as it frequently misses "soft deletes" or historical changes
+
+Typical Use Cases
+	Database Replication: Keeping read-replicas or secondary reporting databases continuously up to date without interrupting primary transactional applications.
+	Data Warehousing / Lakehouses: Continuously feeding data into platforms to update user profiles, inventory levels, or financial ledgers in real-time.
+	Event-Driven Architectures: Triggering downstream microservices (like sending an email or updating a search index) exactly when a row changes in the core database
+
+	
+-------------------------------------------------------
+ How would you process a massive JSON file (e.g., 50GB) that exceeds the memory capacity of your local machine -  use generators or using chunked data structures like chunked Pandas, how do you merge 2 large files, both not fitting into memory 
+ 
+To process a 50GB JSON file on a machine with limited RAM, you must avoid loading the entire file at once. Instead, use streaming (iterative parsing) to process the data line-by-line or chunk-by-chunk, allowing you to handle the file using only a few megabytes of memory.Here are the most effective strategies to process it:
+1. Python Streaming (The Line-by-Line Approach)
+	If your JSON file is formatted as Newline-Delimited JSON (NDJSON) or an array of objects where each object is on a new line, you can parse it iteratively.
+	How it works: Python reads the file from your disk one line at a time, loads that single object into memory, processes it, and discards it before moving to the next.
+	Tools to use: Use Python's built-in json library or the ijson library, which uses a SAX-like parser to stream standard JSON arrays without loading the DOM into memory.
+	
+2. Chunking and Batching
+	For standard, deeply nested JSON files, standard line reading won't work.
+	How it works: You read the file in fixed-size chunks (e.g., 50MB at a time), parse the chunk, process the data, and write the output to a new file before loading the next chunk.
+	Tools to use: Libraries like JSONStream or custom sliding-window byte readers in Python or Go allow you to safely navigate massive files without memory spikes.
+	
+3. Database Ingestion (For Heavy Queries)
+	If you need to filter, aggregate, or run complex queries on this data, pushing it to a local database is the most efficient route.
+	How it works: Stream the JSON file and insert the records directly into a local SQL (e.g., SQLite, PostgreSQL) or NoSQL (e.g., MongoDB) database. Let the database handle the memory management and indexing.
+	Tools to use: Use command-line tools like jq to pipe streamed data directly into SQLite or DuckDB for fast, SQL-based querying.
+	
+4. Distributed Processing Frameworks
+	If line-by-line processing is too slow, you can leverage multi-core processing or distributed computing.
+	How it works: The file is split into smaller chunks, processed in parallel across all your CPU cores (or multiple machines), and the results are combined.
+	Tools to use: Apache Spark (specifically PySpark's dataframes) excels at reading massive JSON datasets in a distributed, memory-efficient manner
+	
+python
+1. ijson library - For standard JSON files, use the ijson library. Unlike Python's built-in json.load(), ijson parses the file incrementally using a pulling parser, keeping memory usage minimal.
+2. If you have control over the data's creation, save massive datasets as JSON Lines (.jsonl) where each line is a valid JSON object. This allows you to process the file using standard, memory-efficient file iteration. using json.load(line) itself. 
+3. Pandas: Use pd.read_json('file.json', lines=True, chunksize=10000) to process the file in manageable batches
+
+Java
+Jackson's JsonParser or Gson's JsonReader - to process the data token-by-token. This allows you to read, filter, and write the data sequentially 
+
+SAX parser - 
+
+DOM parser - 
+
+SAX (Simple API for XML) and DOM (Document Object Model) are the two primary ways to parse XML data, differing mainly in how they handle memory and document access.
+Key Comparison
+
+Feature			DOM Parser														SAX Parser
+Approach		Tree-based: Loads the entire XML into memory as a node tree.	Event-based: Reads the XML sequentially and triggers "events" (callbacks).
+Memory Usage	High: Memory consumption increases with the size of the file.	Low: Processes one chunk at a time; memory usage is minimal and constant.
+Speed			Generally slower for large files due to the overhead of building Faster for large files as it avoids creating complex object models
+				the tree structure.	.
+Navigation		Random Access: You can move forward, backward, and access 		Sequential: You can only move forward through the stream; backward navigation 
+				any node at any time.											is not possible
+Modification	Supports inserting, deleting, or updating nodes.				Read-only: Designed for reading data; you cannot modify the XML source directly.
+Standard		Official W3C recommendation.									Community-developed; not an official W3C standard.
+
+When to Use Which
+Use DOM 
+	when:The XML file is small enough to fit comfortably in RAM.You need to perform random access, such as moving between parent and child nodes.You need to modify the document and save it back.You need to use advanced querying like XPath.
+
+Use SAX 
+	when:The XML file is very large and would cause out-of-memory errors in DOM.You only need to extract specific pieces of information sequentially.Performance is critical and you don't need to navigate backward or modify the file
+-------------------------------------------------------
+ where checkpoint store DFs?
+ 
+In Apache Spark, checkpoint paths for DataFrames (and Datasets) do not store data directly inside an HDFS directory. Instead, they are typically stored in HDFS-compatible distributed file systems (like HDFS, S3, ADLS, or GCS) and can be set in your code using the checkpointLocation 
+option:
+1. Specifying the Checkpoint Location
+	To save the state of a streaming query, you explicitly define the path in your DataStreamWriter:Python Example:pythonquery = df.writeStream \
+		.outputMode("append") \
+		.format("console") \
+		.option("checkpointLocation", "hdfs://namenode:8020/path/to/checkpoints/") \
+		.start()
+2. What the Checkpoint Directory Stores
+	Spark uses this location to maintain fault tolerance, query offsets, and stateful processing. Inside your specified directory, you will find the following core subfolders:
+	offsets/: A Write-Ahead Log (WAL) that tracks exactly which data from your source (e.g., Kafka offsets) has been successfully read and processed.
+	commits/: Tracks the metadata for completely processed batches to ensure no data is skipped or re-read on restart.
+	state/: Stores state information for aggregations and windowing operations.
+	sources/: Contains metadata logs about the data sources being utilized.
+	
+3. Setting SparkContext Checkpoints (Batch / RDDs)If you are working with batch RDDs or SparkContext and need to truncate a long lineage, 
+	you use setCheckpointDir
+
+Spark will throw an error: "Checkpoint directory has not been set in the SparkContext".
+spark.sparkContext.setCheckpointDir("hdfs:///path/to/checkpoint/dir")
+
+-------------------------------------------------------
+Describe the role of workflow orchestration in data engineering.
+
+Workflow orchestration in data engineering is the automated coordination, scheduling, and monitoring of interconnected data tasks. It acts as a central conductor, ensuring that complex Extract, Transform, and Load (ETL) pipelines execute in the correct sequence, manage dependencies, and handle errors automatically.
+Data pipelines rarely involve a single job; they require chains of tasks that rely on previous outputs. Orchestration systems manage these flows and provide several critical functions.
+
+Key Roles and Capabilities
+	Dependency Management: Orchestrators map out tasks using Directed Acyclic Graphs (DAGs). They ensure that data transformation only begins after extraction completes, and loading only starts after validation passes.
+	
+	Automated Scheduling & Triggers: Workflows are automated to run on specific cadences (e.g., hourly, daily) or in response to external triggers (e.g., a new file landing in cloud storage).
+	
+	Error Handling & Retries: When a step fails—such as a timeout connecting to an API—orchestrators can automatically retry the task, alert engineers, or trigger fallback logic to prevent corrupted data from moving downstream.
+	
+	Observability & Logging: They provide real-time dashboards and logs so engineers can track the status of jobs, spot performance bottlenecks, and easily trace exactly where a pipeline broke.
+	
+	Resource Management: Orchestration tools dynamically allocate compute resources across different environments, preventing infrastructure from overloading during peak data loads.
+
+Why It Matters?
+	Without orchestration, data engineering teams rely on fragile, ad-hoc scripts that require manual execution and are difficult to debug. Orchestration eliminates this bottleneck, allowing organizations to maintain reliable, scalable, and compliant data pipelines.
+
+Common Orchestration Tools - Leading platforms utilized to build and manage these workflows include:
+	Apache Airflow: An industry-standard, code-first platform for programmatically authoring and scheduling workflows.
+	Prefect: A next-generation tool focused on pipeline observability, dynamic infrastructure, and developer experience.
+	Dagster: A modern data orchestrator built specifically for data assets and testabilit
+	
+-------------------------------------------------------
+How Would You Implement Scalable Storage for Growing Datasets? Data archieving strategy, storage types, cold vs hot, nearline vs archieve
+
+Implementing scalable storage for growing datasets relies on decoupling compute from storage, choosing the right data tier, and utilizing horizontal scaling. A future-proof architecture requires a strategic mix of object storage, data lakes, and partitioned databases.
+
+1. Leverage Cloud-Native Object Storage
+	For massive or unstructured data (logs, media, IoT), traditional hierarchical file systems quickly hit bottlenecks.
+	The Solution: Use cloud object storage such as Amazon S3, Google Cloud Storage, or Azure Blob Storage.
+	Why it works: These services offer a flat namespace, allowing limitless scale (petabytes and beyond) without managing underlying hardware nodes.
+	
+2. Establish a Data Lake
+	Raw data needs a centralized, cost-effective repository before it is processed or used for analytics.
+	Data Organization: Ingest raw data into a data lake, which decouples storage costs from compute power.
+	Open Formats: Adopt columnar, highly compressed, and query-efficient open-source formats like Apache Parquet or Apache Iceberg to ensure interoperability and faster retrieval.
+	
+3. Implement Database Sharding and Partitioning
+	For active transactional or operational data, a single monolithic database will eventually experience performance drops.
+	Partitioning: Split large tables into smaller, more manageable physical chunks by date, region, or ID.
+	Horizontal Sharding: Distribute distinct rows of data across multiple database servers (shards) using a determinative shard key. This ensures that read and write workloads are naturally load-balanced.
+
+4. Separate Transactional and Analytical Workloads
+	Attempting to run complex analytics on a live transactional database degrades performance.
+	Decouple: Keep real-time application states in fast NoSQL key-value stores (e.g., ScyllaDB or MongoDB) and use ELT/ETL pipelines to migrate historical data into a centralized Data Warehouse or Data Lake for heavy analytics.
+	
+5. Enforce Data Lifecycle Management
+	As datasets grow, not all data requires the same high-speed, expensive storage tier.
+	Lifecycle Policies: Automate the migration of "hot" (frequently accessed) data to standard storage, moving it to cheaper, "cold" archive storage (e.g., Amazon S3 Glacier) as it ages and becomes historical.
+	
+6. Layer with Caching
+	Reduce the read pressure on your primary storage systems.
+	In-Memory Stores: Implement caching mechanisms using high-speed, in-memory data stores like Redis to cache frequently accessed queries or static application content right at the edge
+
+-------------------------------------------------------
+What Is Data Governance, and Why Is It Important?
+-------------------------------------------------------
+When did you face a challenge in dealing with unstructured data, and how did you solve it
+-------------------------------------------------------
+What is the "Small File Problem" in distributed storage?
+-------------------------------------------------------
+What is a "Factless Fact Table"?
+-------------------------------------------------------
+What is a Surrogate Key vs. a Natural Key?
+-------------------------------------------------------
+What is a "Common Table Expression" (CTE)? With clause
+-------------------------------------------------------
+Understand basics about Kafka? Topics, partitions, offset, consumer group, Exactly one semantics, "Dead Letter Topic",  "Schema Registry" in Kafka?
+-------------------------------------------------------
+Understand basics about NoSQL databases - 4 different types of them,
+-------------------------------------------------------
+what is eventual consistancy
+-------------------------------------------------------
+what is time series databse
+-------------------------------------------------------
+What is "Windowing" in streaming (Tumbling, Sliding, Session)?
+-------------------------------------------------------
+What is a "Vector Database"? A database designed to store data as high-dimensional vectors, which is the core technology behind similarity searches in AI and LLM applications.
+-------------------------------------------------------
+Different join conditions, when to use what. 
+-------------------------------------------------------
+What is Apache Flink?
+-------------------------------------------------------
+what is Apache Airflow?
+
+Apache Airflow is an open-source platform used to programmatically author, schedule, and monitor data workflows. Created by Airbnb in 2014, it is widely used by data engineers to build complex ETL/ELT pipelines, machine learning models, and automation tasks by defining workflows in Python code.
+How It Works
+Workflows as Code: In Airflow, workflows are defined as Python scripts. This allows pipelines to be version-controlled, tested, and collaborated on like standard software.
+	DAGs (Directed Acyclic Graphs): Your workflow is represented as a DAG. Each node in the graph is a specific task, and the edges define dependencies (e.g., Task B cannot start until Task A successfully finishes) without any infinite loops.
+	
+	Operators & Hooks: These are the building blocks. Operators define what to do (e.g., run a bash script, execute a SQL query, or trigger an API call), while Hooks allow Airflow to connect seamlessly with third-party services like AWS, Google Cloud, and Snowflake.
+	
+	Web UI: Airflow comes with an intuitive, built-in user interface to visualize your pipeline’s dependencies, check the status of active runs, investigate logs, and quickly retry failed tasks.
+	
+Why Data Teams Use It
+	Before Airflow, teams often relied on basic scripts and cron jobs to automate tasks, which lacked visibility, scalability, and built-in error handling. Airflow shines because it provides:
+	Automatic Retries: If a task fails (e.g., a server goes down or an API times out), Airflow can automatically retry it based on defined parameters.
+	
+	Alerting: You can configure alerts to send notifications to Slack or email if a critical pipeline fails.
+	
+	Scalability: It distributes workflows across multiple workers, allowing it to easily handle massive workloads across a cluste
+	
+Apache Airflow code is written in Python and centers around the concept of a Directed Acyclic Graph (DAG). A DAG is a collection of all the tasks you want to run, organized in a way that reflects their relationships and dependencies.
+
+Basic Code Structure
+A standard Airflow script typically follows these five steps:
+	Import Modules: Load the necessary Airflow classes, such as the DAG object and specific operators.
+	Default Arguments: Create a dictionary of settings (like retries or owner name) that apply to all tasks in the DAG.
+	Instantiate DAG: Define the DAG's ID, schedule (how often it runs), and start date.
+	Define Tasks: Create individual tasks using Operators (e.g., PythonOperator for Python functions or BashOperator for shell commands).
+	Set Dependencies: Use the bitshift operators (>> or <<) to define the order in which tasks must execute
+	
+
+Traditional Operator Example -	
+			pythonfrom datetime import datetime, timedelta
+			from airflow import DAG
+			from airflow.operators.bash import BashOperator
+			from airflow.operators.python import PythonOperator
+
+			def print_hello():
+				return 'Hello from Python!'
+
+			with DAG(
+				dag_id="traditional_operator_example",
+				start_date=datetime(2024, 1, 1),
+				schedule=timedelta(days=1),
+				catchup=False,
+			) as dag:
+
+				# Task 1: Run a shell command
+				t1 = BashOperator(
+					task_id="print_date",
+					bash_command="date",
+				)
+
+				# Task 2: Run a Python function
+				t2 = PythonOperator(
+					task_id="hello_task",
+					python_callable=print_hello,
+				)
+
+				# Define dependencies using bit-shift operators
+				t1 >> t2  # t1 must complete before t2 starts
+	
+
+Basic TaskFlow Example
+
+			from datetime import datetime
+			from airflow.decorators import dag, task
+
+			@dag(
+				dag_id="simple_taskflow_example",
+				start_date=datetime(2024, 1, 1),
+				schedule="@daily",
+				catchup=False,
+				tags=["example"],
+			)
+			def simple_workflow():
+				
+				@task()
+				def extract():
+					"""Simulate extracting data."""
+					return {"data": [10, 20, 30]}
+
+				@task()
+				def transform(input_data: dict):
+					"""Simulate transforming data (doubling values)."""
+					values = input_data["data"]
+					doubled_values = [v * 2 for v in values]
+					return doubled_values
+
+				@task()
+				def load(processed_data: list):
+					"""Simulate loading data into a destination."""
+					print(f"Loading data: {processed_data}")
+
+				# Define the execution order by calling the functions
+				data = extract()
+				transformed_data = transform(data)
+				load(transformed_data)
+
+			# Instantiate the DAG
+			simple_workflow()
+
+			
+Key Components
+	DAG Decorator (@dag): Registers the Python function as an Airflow workflow with specific metadata like start_date and schedule.
+	Task Decorator (@task): Automatically converts a Python function into an Airflow task.
+	Dependencies (>>): Controls the execution order, ensuring tasks run in the correct sequence.
+	Scheduling: Uses cron expressions (e.g., @daily, 0 0 * * *) or timedelta objects to determine how often the workflow runs
+-------------------------------------------------------
+
+what is Apache Iceberg?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

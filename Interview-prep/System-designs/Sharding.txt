@@ -1,0 +1,61 @@
+Consistent Hashing
+
+Consistent hashing is a specialized, distributed hashing technique that assigns data to nodes (servers) using a logical ring, minimizing data remapping—only \(1/n\) of keys—when scaling up or down. In contrast, traditional modulo hashing (\(hash(key)\quad (\mod n)\)) requires massive data reshuffling whenever the server count \(n\) changes. 
+
+
+in normal hashing to trasfer request based on user Id to different nodes,  hash of userId gets calculated converted to a number, modulo that number by number of nodes in cluster, 
+based the value output of modulo operator the particular userId request gets transferred to particular node. in this following issue appears
+
+1. In case load increase and additional node needs to be added, then instead of modulo 3, hance forth modulo 4 needs to be perfromed, so earlier if userId present on node 2, due to modulo 4 operator it may move to node 3, so redistribution of data is required. here most of userIds data need to be re modulorized and redistributed to different nodes. this condition appears in both cases in case a additional node needs tobe added, or any existing nodes needs to be removed. this is a significant amount of overahead in case of quick ramping or reducing load of system. 
+
+2. in case of hot node or a celebratiry user problem 1 node is heavily loaded. or in case of recent user problem , a new node will be loaded always. in consitent hashing using virtual nodes this problem can be avoided by introducing additional virtua nodes in between main nodes, virtual nodes synbolically mapped to main nodes, thus evenly distributing the celebraties to multiple main nodes. 
+
+Key Differences: 
+Scalability: Consistent hashing is designed for dynamic, distributed systems (e.g., caches, databases), allowing nodes to be added/removed without remapping all keys. Traditional hashing is best for static, fixed-size, local hash tables.
+
+Data Movement: In traditional hashing, adding a node changes \(n\), causing nearly all keys to be remapped to new servers. Consistent hashing only requires moving data from adjacent nodes.
+
+Load Balancing: While traditional hashing can cause severe imbalance if not careful, consistent hashing uses "virtual nodes" to ensure an even distribution of data, mitigating hotspots.
+
+Complexity: Consistent hashing is more complex to implement compared to simple modulo operations. 
+
+#####
+Data Sharding a technique where instead of loading 1 particular node, multiple nodes will get created to try to evenly distribute load to multiple nodes. 
+
+When to Shard - sharding is not absoulute required, if a single DB is sufficient to serve the purpose its not required to shard. 
+if its absouloue required to shard then go for it. 
+if data is grouging 130 TB and 100K parallel reads then go for sharding. 
+
+Sharding is defined as spilitting data across multiple machines. so no single DB holds everything. Each machine/server in shard has its own resources, memory and srores subset of data. 
+
+
+How to Shard
+
+Choose a sharding Key - this is extremenly important step as data will be divided into machines based on shard key. 
+ a good shard key should have HIGH CARDINALITY ( high on unique values)
+ shard key should be alinged with query pattern if most of queries depend on user based queries. 
+
+
+Distribution strategy - 
+
+Range based Sharding - Range based like 1-100 101-200, 201-300..... 1000 to newer userid, Its very somple way, but unevent distribution, and hotspots where new data gets added.
+Hash based sharding - Its defalut way of sharding, Modulo operator to distribute the load, add/remove shards is difficult due to redistrubtion of lot of data
+Consistent Hashing - Offen combined with hash based sharding, minimizes data re distribution when server added/removed
+Directory based sharding - Use a lookup table to identify which shard the data has, additional round trip to lookup table, single point of failure, but shard data management is more effective as has full control where user's data can be resided. 
+
+
+Challenges in Sharding
+
+Hotspot, load imbalance, celebraty user issue if 1 shard is getting consitently lot of load. redistrution of data by adding a random number at end of shard key forces redistribution of data, like a composite shard key. 
+
+Cross shard operation - queries needing corss shard data to full fill requirement, adds spawnning of work and then aggregating the results step. this adds lot of computation cost. how to fine tuen it, is cache such operation results, Denormalize data 
+
+Consistency - Maintaning consistency in cross shard distributed transaction is dfficult. two phase commit approach can be adopted, another pattern is SAGA patten in which a failure alternate action needs to be defined in order to resolve failed transaction. 
+example given is 
+suppose 2 different user are residing on 2 different shard, need to deduct 1 user account and then add to another user present on another shard. 
+here transaction consistency needs to be maintained across shard. 
+2 phase commit is deduct 1 user account, add second user account, if these 2 transaction successded then a both got committed. 
+in SAGA patteren, if addition to second user failed then a remediation action needs to be triggered separately where amount gets added to first user. 
+
+Real implemetation of Sharding is out off interview purview. 
+

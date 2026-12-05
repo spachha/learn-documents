@@ -1,0 +1,57 @@
+Catalyst optiomizer is equal to Spark SQL engine
+The Catalyst Optimizer is the core query optimization engine in Apache Spark SQL and PySpark's DataFrame API. 
+It automatically determines the most efficient way to execute data transformations, significantly enhancing performance and reducing resource consumption by converting logical operations into highly optimized physical execution plans
+It converts high level API to low level physical plan which runs on RDD's
+it has 4 phases 
+1. Analysis
+2. Logical planning
+3. Physical planning
+4. Code generation ( Whiole code generation)
+
+
+Catalog
+Tables, files databases all these info present in Catalog, basically its a meta data. 
+Logical optimization - A series of rule based optimizer(RBO) applied to resolve logical plan into optimized logical plan
+Predicate pushdown
+Column prunning
+Constant folding
+join reording - or order join to minimizes intermidiate results. 
+
+
+										Analysis					Logical optimization											Cost model	CBO
+Submitted Code----------> Unresolved Logicla plan ------> Resolved Logical Plan ----------->Optimized Logical plan -----------> Physical plan--------> Best physical plan------> Final Generated Code(RDD)
+										Catalog							RBO
+
+in calculating Resolved Logical plan if any column is not present drawn from Catlog it throws AnalysisException. 
+
+
+PySpark code does not get directly converted into Java bytecode. Instead, PySpark acts as a Python API for the underlying Apache Spark engine, which is written in Scala and runs on the Java Virtual Machine (JVM). 
+The Python code primarily communicates with the JVM using the Py4J library to orchestrate tasks and manage data processing
+
+Here is a breakdown of the PySpark execution process:
+Python Code Execution: Your PySpark code first runs in the Python Virtual Machine (PVM) on the driver node. When you define transformations (like filter() or map()), Spark builds a logical execution plan called a Directed Acyclic Graph (DAG).
+Communication via Py4J: When an action (like count(), collect(), or show()) is called, the Python driver uses the Py4J library to communicate with the Java SparkContext in the JVM process. This communication happens through network sockets and involves serializing commands.
+JVM Orchestration: The JVM-based Spark driver then takes over, optimizing the DAG and breaking it into stages and tasks. It coordinates with the cluster manager to launch executor processes on worker nodes.
+Task Execution:
+For standard DataFrame operations (e.g., filtering, joins, aggregations), the operations are executed entirely within the JVM, leveraging Spark's optimized, Java-based core. Data remains in the JVM memory as long as possible, avoiding costly serialization back to Python.
+For operations involving custom Python code (like Python UDFs or RDD functions), the JVM executors launch separate Python subprocesses. Data is serialized from the JVM, sent to the Python process via a pipe or socket, the Python code is executed, and the results are serialized back to the JVM. 
+Stack Overflow
+Stack Overflow
+ +7
+In essence, the core, high-performance data processing engine remains within the JVM, and PySpark serves as the control plane from Python. 
+
+
+-----
+Tungston Execution engine. 
+
+Tungsten is a Databricks Apache Spark execution engine that optimizes performance by handling memory management and binary data processing manually, bypassing JVM garbage collection to reduce overhead. 
+It boosts CPU efficiency through whole-stage code generation, converting physical query plans into compact bytecode. It works alongside Catalyst optimizer to improve Spark's speed, especially in large-scale data processing. 
+
+Key Features and Benefits
+Off-Heap Memory Management: Stores data outside the JVM heap to avoid garbage collection overhead, reducing performance bottlenecks.
+Whole-Stage Code Generation: Generates optimized bytecode at runtime, fusing multiple operations into a single function to enhance CPU efficiency.
+Tungsten Binary Format (UnsafeRow): Uses a compact binary format for data, which reduces memory footprint and enables faster serialization/deserialization.
+Cache-Friendly Layout: Organizes data to maximize CPU cache utilization. 
+
+Impact on PySpark
+Even though PySpark involves Python code, Tungsten optimizes the underlying JVM execution of DataFrames and SQL queries, significantly accelerating tasks like sorting, shuffling, and aggregations.

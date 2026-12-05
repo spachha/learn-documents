@@ -1,0 +1,70 @@
+Different file formats and comparisions. 
+
+CSV, XML, JSON 
+Parquet
+ORC
+Avro
+SequenceFile
+
+Comma-Separated Values (CSV)
+	Description: A simple, human-readable format for tabular data where each row is a record and fields are separated by commas.
+	Best Use Case: Lightweight tabular data and smaller datasets.
+	Pros/Cons: Universally supported and easy to review, but lacks schema support and is less efficient for massive scale.
+	
+JSON and JSONL
+	Description: A text-based format for hierarchical or structured data. JSONL (JSON Lines) is often used for batch APIs, where each line represents a separate JSON object or request.
+	Best Use Case: Web-based data exchange, API-driven batch jobs, and complex nested data.
+	Pros/Cons: Highly flexible and widely used in modern web applications, though more verbose than binary formats.
+	
+XML (Extensible Markup Language)
+	Description: A tag-based language used for defining complex, tree-like data structures.
+	Best Use Case: Document-oriented data and systems requiring strict schema validation via XSD.
+	Pros/Cons: Very flexible for complex structures, but verbose and computationally expensive to parse.
+	
+Apache Parquet
+	Description: A columnar storage format designed for efficient data compression and high-performance analytical queries.
+	Best Use Case: Large-scale data warehousing and big data frameworks like Apache Spark.
+	Pros/Cons: Fast query performance for specific columns, but more complex to write than simple text files.
+	
+Apache Avro
+	Description: A row-based, binary serialization format that includes the schema with the data.
+	Best Use Case: Write-heavy batch workloads and data streaming where schema evolution is critical.
+	Pros/Cons: Compact and fast to write, though not as readable as text-based formats.
+	
+Apache ORC (Optimized Row Columnar)
+	Description: A highly optimized columnar format similar to Parquet, often used within the Hadoop ecosystem.
+	Best Use Case: Large-scale analytical processing with Apache Hive or Apache Druid.
+	
+
+Parquet is the "industry standard" for cloud-based data lakes and is the default format for Apache Spark. It has broader support across tools like Snowflake, AWS Athena, and Google BigQuery.
+ORC is more specialized, acting as the native "workhorse" for the Apache Hive ecosystem.
+	
+Parquet excels at handling deeply nested, complex data structures because it uses "shredding and assembly" techniques to flatten them into columns without losing the record relationship.
+ORC is generally better for flattened, highly structured data. It offers superior compression for simple types like integers and strings
+
+Parquet relies on file footers and row group statistics (min/max values) for data skipping.
+ORC includes lightweight indexes for every block of data (stripes), enabling it to skip entire sections during a query. It also supports Bloom filters, which significantly speed up specific lookups.
+
+	
+Choose Parquet if:You are using Spark, Impala, or cloud-native tools (AWS, GCP, Snowflake).Your data has deeply nested schemas.You need broad interoperability across many different big data tools.
+
+Choose ORC if:Your workload is centered around Apache Hive or Presto/Trino.You require ACID transactions (e.g., updates/deletes) directly at the file level in Hive.Storage footprint is your primary concern, as ORC often provides slightly better compression than Parquet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	

@@ -1,0 +1,98 @@
+🔶 Anthropic — Claude
+Focused on safety and enterprise reliability. Anthropic has positioned itself as the "adult in the room," becoming the go-to choice for Fortune 500 companies, financial institutions, and healthcare providers. QubitTool
+Current models:
+
+Claude Opus 4.6 — most capable, ideal for complex reasoning and agentic tasks (1M token context)
+Claude Sonnet 4.6 — near-Opus quality at a lower cost; great for coding, writing, analysis (1M token context)
+Claude Haiku 4.5 — fastest, most affordable; suited for high-volume, simple tasks (200k token context)
+
+🔶 OpenAI pioneered the reasoning model trend with its o1 series, which trades speed for accuracy by "thinking before answering." LLM Leaderboard
+Current models:
+
+GPT-5.4 — released March 5, 2026, with record scores in computer-use benchmarks and an 83% score on OpenAI's GDPval knowledge-work test. Mean CEO's BLOG
+GPT-5 / GPT-5 Pro — top-tier reasoning and language understanding
+o-series (o1, o3, etc.) — specialized reasoning models that think step-by-step before responding
+
+
+🔶 Google's strategy is defined by distribution — embedding intelligence into Android, Google Workspace, Google Cloud, and YouTube. Their models are natively multimodal, processing text, code, images, audio, and video. QubitTool
+Current models:
+
+Gemini 3.1 Pro — topped reasoning benchmarks, particularly on GPQA Diamond with 94.3%. Mean CEO's BLOG
+Gemini 3.1 Flash — fast and cost-effective with thinking mode
+Gemini 3.1 Flash-Lite — delivers 2.5× faster response times, priced at just $0.25 per million input tokens. Crescendo AI
+
+
+🔶 Meta takes a dual approach — open-source and proprietary.
+
+Llama (open-source) — Llama has become the "Linux of the AI world," with a massive community of researchers and developers constantly optimizing and fine-tuning it. QubitTool
+Muse Spark (new proprietary) — Meta's first major large language model from its new Superintelligence Labs, led by Chief AI Officer Alexandr Wang. It delivers competitive performance on multimodal perception, reasoning, health, and agentic tasks
+
+
+🔶 Elon Musk's AI company, integrated with X (Twitter).
+
+Grok 4 — leads raw SWE-bench coding scores and has access to live X/Twitter data for real-time information
+Grok 5 — expected in Q2 2026 with a 6-trillion-parameter Mixture-of-Experts architecture, which would make it the largest publicly announced model ever. Mean CEO's BLOG
+
+🔶 Mistral (France)
+A European open-source champion. Mistral is among the most active AI labs by recent releases. Known for efficient, smaller models like Mistral Small 4, popular with developers who want open-weight models they can run or fine-tune themselves. LLM Leaderboard
+
+🔶 DeepSeek (China)
+DeepSeek's open-weight models allowed anyone to download and run top-tier AI performance without going through OpenAI, Anthropic, or Google — a major disruption when they launched. MIT Technology Review
+
+DeepSeek-R1 — a reasoning model that rivals GPT-4-class quality at a fraction of the cost ($0.27/$1.10 per million tokens)
+
+
+🔶 Costing 
+
+Based on the pricing data from my earlier search, here's a quick answer:
+DeepSeek-R1 is the cheapest for reasoning tasks — $0.27 input / $1.10 output per million tokens — and it's open-weight, meaning you can also self-host it for even lower costs.
+For interpreting language (general NLP tasks like classification, summarization, extraction), Gemini 3.1 Flash-Lite is extremely competitive at $0.25 input per million tokens.
+Here's a quick comparison of the budget-friendly options:
+Model						Input($/MTok)	Output($/MTok)		Best For
+DeepSeek-R1					$0.27			$1.10				Reasoning, math, logic
+Gemini 3.1 Flash-Lite		$0.25			~$1.00				Fast language tasks
+Claude Haiku 4.5			$1.00			$5.00				Balanced speed + quality
+Gemini 3.1 Flash			$0.30			$2.50				Multimodal + thinking
+Claude Sonnet 4.6			$3.00			$15.00				Near-frontier quality
+Bottom line:
+
+Pure cheapest → DeepSeek-R1 or Gemini Flash-Lite
+Cheapest with strong reasoning → DeepSeek-R1 (it's specifically a reasoning model)
+Cheapest from a Western/trusted provider → Gemini Flash-Lite or Claude Haiku 4.5
+Best value overall → Claude Haiku 4.5 or Gemini Flash, which balance cost with reliability and quality better than the ultra-cheap tiers
+
+If cost is the top priority and you're comfortable with a Chinese open-source model, DeepSeek-R1 is hard to beat. If you need enterprise reliability, Haiku 4.5 is the sweet spot.
+
+
+🔶 VIBE coding (Think to code, not write to code) 
+
+relying on "vibes" (the general atmosphere or desired outcome) 
+"Vibe" (short for vibration) refers to the atmosphere, mood, or emotional energy of a place, situation, or person that is felt intuitively. 
+It is an informal term for the intuitive feeling someone gets about their environment—whether positive ("good vibes") or negative ("bad vibes").
+
+This approach allows individuals to "give in to the vibes" and create functional tools without traditional, meticulous coding methods, effectively shifting the role of the programmer from author to curator
+
+coding for "what i want instead of how to build it" focuses more on what needs to be developed, quickly create the product feel it(vibe it) and then change as per (vibes) positive or negative in rapid manner. 
+
+Vibe coding is an AI-assisted software development approach where, instead of writing code manually, you guide an AI model to generate, debug, and refine applications through conversational natural language prompts. Coined by Andrej Karpathy in 2025, it focuses on the "vibes"—overall functionality—over technical syntax.
+Key Aspects of Vibe Coding - 
+Natural Language Over Syntax: Users describe what they want to build (e.g., "create a login page with a dark theme") in plain English.
+AI-Driven Generation: Large Language Models (LLMs) like Claude, GPT-4, or Google AI Studio generate the code.
+Minimal Code Review: Developers may "vibe check" (review) the code lightly, or "Accept All" changes immediately, often skipping detailed manual debugging.
+Fast Iteration: Changes are made by asking the AI to adjust the output iteratively until the app functions as desired.
+
+Why it Matters
+Democratization: Enables non-technical users to build functional apps, websites, and prototypes without learning to code.
+High-Speed Prototyping: Allows rapid creation of MVPs (minimum viable products).
+Shift in Focus: Shifts the developer's role from writing syntax to directing the AI, managing the "big picture" of the project.Risks and Limitations
+Security & Reliability: Without proper review, AI-generated code may contain vulnerabilities or errors.
+Maintainability: The resulting code can become difficult to manage if not structured properly.
+
+Common Tools
+Tools and platforms used for vibe coding include [Replit], [Cursor], [Google AI Studio], and specialized agents like [Claude Code]
+
+
+
+🔶 What is Linting -
+Linting is the automated process of analyzing source code using static analysis tools (linters) to identify programming errors, bugs, stylistic inconsistencies, 
+and suspicious constructs. It acts as an early, automated code review, flagging potential issues before code execution or manual review

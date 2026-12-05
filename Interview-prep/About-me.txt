@@ -1,0 +1,16 @@
+I am having 18+ years of expereince in development and delivery with tech focus on Java, Microservices, Big Data(Hadoop, Spark), Spring, Database, SQL and python
+Expert in end to end Project execution and delivery
+Expert in Banking and Financial domain, Compliance, Subledger Accounting, Fixed income trading systems and Risk. 
+Currently working as Dev Engineering manager at Citi Compliance in a data engineering team. 
+Responsible for end to end delivery of Trade surveillance models in Markets area. 
+These models are responsible for identifying non compliant trading perfromed by CITI traders across different markets globally. e.g Front running, Wash, Manipulating limit order and many more. 
+Leading agile teams with developers and QE's
+
+
+Completed Engineering Excellance. 
+
+Devin onboarding
+Rennovate onboarding, trunk based development. 
+Copilot usage in dev team
+Infinity tool set used for Regression and automation testing
+Regression testing approach build up. 

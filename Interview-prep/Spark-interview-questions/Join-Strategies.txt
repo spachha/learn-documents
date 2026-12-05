@@ -1,0 +1,8 @@
+shuffle sort merge join - sort merge join is joining technique, performance is Olog(n), preferred if nothing is provided then its by default chosen
+
+shuffle Hash join - after shuffle it creates hash table on executor and then keys are find out in hasjtable O(1)  operarion
+
+broadcast hash join - to avoid shuffle , depend on broadcast size set up. 
+
+Cartesian join - 
+

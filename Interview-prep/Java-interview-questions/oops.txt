@@ -1,0 +1,22 @@
+Aspect 						Aggregation													Composition
+
+Relationship Type			Weak association ("has-a")									Strong association ("part-of")
+
+Lifecycle Dependency		Objects have independent lifecycles. 						The "part" object's lifecycle depends entirely on the "whole" object.
+							The "part" can exist without the "whole".	 				If the container is destroyed, the part is also destroyed.
+
+Ownership					Shared or no explicit ownership implied; 					Exclusive ownership by the container; the part belongs only to the whole.
+							the container merely uses the part.	
+
+Sharing						The "part" object can be shared among 						The "part" object is exclusive to its container and cannot be shared.
+							multiple "whole" objects.	
+
+Implementation 				Often passed into the constructor or via a setter method 	Often instantiated within the container class itself, 
+							(dependency injection)										possibly as a final field or inner class, and not exposed externally.
+							
+							
+Real-world Examples
+Aggregation: A Department has Professors. If the department is dissolved, the professors still exist and can join other departments or universities. The Professor objects are created independently and passed to the Department.
+
+Composition: A House has Rooms. A room cannot exist as a room without the house; if the house is destroyed, the rooms are destroyed with it. The Room objects are typically created as part of the House's instantiation. 
+Java Code Illustration

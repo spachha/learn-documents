@@ -1,0 +1,28 @@
+Nural Networks  
+
+what is back propagation 
+
+hidden layers
+
+Loss calculation (theta calculation. Loss = prediction value - Actual calculated value. 
+
+Learning curve (Eta)
+
+Gradient desent calculation
+
+training of NN by adjusting Weight and bias on each nuron. 
+
+Drivative function to calculate loss.
+
+The Steps of Backpropagation
+	Forward Pass: Input data moves forward through the network layer by layer. Each neuron multiplies inputs by weights, adds a bias, and applies an activation function to generate a prediction.
+	
+	Loss Calculation: A loss function measures how far off the prediction is from the actual target value.
+	
+	Backward Pass: Starting at the output, the algorithm uses the mathematical chain rule to compute the gradient (derivative) of the loss function with respect to each weight and bias, moving backward layer by layer.
+	
+	Weight Update: An optimization algorithm, usually gradient descent, adjusts the weights and biases slightly in the opposite direction of the gradient to reduce the total error 
+
+ 
+
+

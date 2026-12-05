@@ -1,0 +1,126 @@
+1. -- Singleton class creation in multi threaded env. 
+double null checking 
+		public class Singleton {
+			 private static volatile Singleton instance;
+
+			 private Singleton() {}
+
+			 public static Singleton getInstance() {
+				 if (instance == null) {
+					 synchronized (Singleton.class) {
+						 if (instance == null) {
+							 instance = new Singleton();
+						 }
+					 }
+				 }
+				 return instance;
+			 }
+		 }
+
+private constructor to prevent multiple class instantiation using new keyword. getInstance is only method which allows instance to be created		 
+First if (instance == null) check (outside the synchronized block): This check allows most threads to access the existing instance without entering the synchronized block, significantly reducing synchronization overhead and improving performance in a multi-threaded environment.
+synchronized (Singleton.class) block: The lock is acquired only when the instance is null, ensuring that only one thread can proceed to create the instance.
+Second if (instance == null) check (inside the synchronized block): This is essential to prevent a second thread (which might have been waiting for the lock) from creating another instance after the first thread has already exited the synchronized block and created the singleton.
+The volatile keyword: Declaring the instance variable as volatile ensures that all threads see the most up-to-date value of the variable, as it is always read from and written to main memory. Without volatile, a thread might see a partially initialized object because the JVM or CPU might reorder instructions during object creation. 
+
+
+2. "Bill Pugh" singleton implementation (also known as the "initialization-on-demand holder idiom") 
+This approach leverages the Java Virtual Machine's (JVM) class-loading mechanism to guarantee a single instance. 
+Lazy Initialization: The inner class is not loaded into memory until its static members are referenced for the first time (which only happens when the getInstance() method is called). This ensures the singleton instance is created only when needed, avoiding unnecessary resource usage at application startup.
+Thread Safety: The JVM guarantees that class initialization is inherently thread-safe. When the inner class is loaded and initialized by the first thread, a lock is acquired, and all subsequent threads wait. The static final instance is initialized in this safe environment, ensuring that only one instance is ever created
+
+public class SingletonBestPractice {
+    // Private constructor to prevent external instantiation
+    private SingletonBestPractice() {}
+
+    // Static inner class is not loaded until it is referenced (lazy initialization)
+    private static class SingletonHolder {
+        private static final SingletonBestPractice INSTANCE = new SingletonBestPractice();
+    }
+
+    // Public static method to get the instance
+    public static SingletonBestPractice getInstance() {
+        return SingletonHolder.INSTANCE;
+    }
+}
+
+This pattern effectively solves the issues of performance overhead with synchronized methods and potential reflection issues (though reflection can still break this pattern, it requires extra effort to do so). For the most robust, reflection-safe, and serialization-safe singleton, many experts, including Joshua Bloch, recommend using an enum
+
+3. Enum desing pattern
+		public enum Singleton {
+			INSTANCE;
+		}
+
+how to access it
+public class Demo {
+    public static void main(String[] args) {
+        Singleton.INSTANCE.doSomething();
+    }
+}		
+
+Advantages
+Thread Safety: The JVM guarantees that the enum constant is instantiated only once when the class is first loaded, making the creation process inherently thread-safe.
+Serialization Safety: Enums handle serialization automatically and correctly, ensuring that deserialization does not create a new instance, which is a common pitfall for other singleton methods.
+Reflection Resistance: Java prohibits reflective instantiation of enum types, providing an ironclad guarantee against multiple instances even with advanced techniques like the Reflection API.
+Conciseness: It requires significantly less code compared to traditional methods like double-checked locking. 
+
+Disadvantages
+No Lazy Initialization: The instance is created when the enum class is loaded, not when INSTANCE is first accessed, so it cannot be lazy-loaded in the strictest sense (though it is "eager" with respect to class loading).
+Cannot Extend Classes: Enums implicitly extend java.lang.Enum and therefore cannot extend any other class. They can, however, implement interfaces. 		
+
+
+-- Immutable instance creation
+
+Method 1: Using a Java record (Recommended for Java 16+)
+record types, introduced in Java SE 14 and standardized in Java SE 16, automatically implement all the necessary rules for an immutable class, drastically reducing boilerplate code. 
+
+public record Student(String name, int age) {
+    // The compiler automatically generates a final class,
+    // private final fields, a canonical constructor,
+    // and accessor methods (name(), age()).
+}
+
+Student studentInstance = new Student("Alice", 21);
+// The state of studentInstance cannot be changed after this line.
+
+To implement an immutable class manually, you must follow a specific set of rules: 
+Declare the class as final: This prevents other classes from extending it and potentially introducing mutable behavior.
+Make all fields private and final: This restricts direct access and ensures fields are assigned only once, typically in the constructor.
+Do not provide setter methods: The object's state should only be set during construction.
+Initialize all fields via a constructor: A parameterized constructor is used to set the initial state of all final fields.
+Use defensive copies for mutable fields: If your class holds references to mutable objects (like Date or List), you must create a new copy of that object in the constructor and return a new copy from the getter methods. This prevents external code from modifying the internal state
+
+import java.util.Date;
+
+public final class ImmutablePerson {
+    private final String name;
+    private final Date dateOfBirth; // Mutable field
+
+    public ImmutablePerson(String name, Date dateOfBirth) {
+        this.name = name;
+        // Defensive copy in constructor
+        this.dateOfBirth = new Date(dateOfBirth.getTime());
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Date getDateOfBirth() {
+        // Defensive copy in getter to prevent external modification
+        return new Date(dateOfBirth.getTime());
+    }
+}
+
+
+Advantages of Immutability
+Thread Safety: Immutable objects are inherently thread-safe and can be shared across multiple threads without synchronization.
+Simplicity and Predictability: Their state remains constant, making them easier to reason about, test, and debug.
+Reliable for Collections: They are excellent candidates for keys in a HashMap or elements in a HashSet because their hash code is computed once and never changes. 
+
+
+
+
+
+
+

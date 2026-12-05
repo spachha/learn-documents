@@ -1,0 +1,27 @@
+Virtual Threads (Finalized)
+Virtual threads (JEP 444) are lightweight, JVM-managed threads that dramatically simplify high-throughput, concurrent applications, especially for I/O-bound operations. They allow the use of the simple thread-per-request style without the resource overhead of traditional platform threads. 
+
+Thread.ofVirtual().start(() -> {
+    System.out.println("Hello from a virtual thread!");
+});
+
+try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+    for (int i = 0; i < 10; i++) {
+        executor.submit(() -> {
+            System.out.println("Task running in " + Thread.currentThread());
+        });
+    }
+}
+// The executor and all threads shut down automatically at the end of the try-with-resources block
+
+
+Java 21 introduces new interfaces (SequencedCollection, SequencedSet, SequencedMap) to provide a well-defined encounter order for collections and standardized operations like accessing the first/last element or reversing the collection. 
+
+List<String> list = new ArrayList<>(List.of("C", "B", "A"));
+list.addFirst("D"); // New method
+list.addLast("E");  // New method
+System.out.println(list.getFirst()); // Output: D
+System.out.println(list.getLast());  // Output: E
+System.out.println(list.reversed()); // Output: [E, A, B, C, D] (a reversed view)
+
+

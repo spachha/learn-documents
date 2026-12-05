@@ -1,0 +1,57 @@
+Spark AQE, or Adaptive Query Execution
+
+It is a feature introduced in Apache Spark 3.0 to enhance query performance by dynamically adjusting execution plans at runtime based on the statistics collected during execution.
+This contrasts with traditional static query optimization, where the execution plan is determined before query execution and remains unchanged throughout.
+
+Key features of Spark AQE 
+1. Dynamic Partition Pruning - AQE skips unrequired partiion scanning which during execution find out not required. this reduces I/O and speeding up query execution. running means skipping partiion scans
+2. Dynamic Join optimization - It can optimize join operation dynamically by choosing best join strategy based on the Size of data of tables involved. e.g it can switch to broadcast join instead of Hash join at runtime. 
+3. Optimized Skewed joins - AQE can detect skewed data and then split skewed data into smaller patitions/tasks thus balancing the load on all available executors imrpoving overall performance. 
+4. Coalescing shuffle partitions - AQE can dynamically coalesce smaller partitions into larger one, thus avoiding execution of too many smaller tasks. thus avoiding overahead.
+5. Runtime Stats - AQE leverages runtime stats, such as size of data processing to make informed decisions about optimizing query execution plan dynamically. 
+
+AQE Workflow: Step-by-Step
+1. Initial execution - AQE executes leaf statges first which are not dependenct on any other stages. 
+2. Gather statistics based on the leaf executions happend, or call it as materilized data 
+3. Reoptimization of query plan based on newer generated stats gathered on completed staged or materilized data. 
+4. sybsequent execution - the newly optimized query plan idetifies new stages ready for executions, this cycle continues untill the entire query executions gets completed. 
+
+how AQE is important?
+Adaptibility - basically AQE makes spark more adaptable to actual runtime data characteristics instead of relying solely on static plans. 
+Perfromance - by dynamically optimizing queries at runtime AQE significantly imrpve perfromance and resource utilization. 
+Efficiency - helps in better utilizing the resources leading to faster query execution times and reduced costs. 
+
+
+How to enable AQE in Spark - 
+Programatic way
+from pyspark.sql import SparkSession
+
+# Create a Spark session with AQE enabled
+spark = SparkSession.builder \
+    .appName("MyApp") \
+    .config("spark.sql.adaptive.enabled", "true") \
+    .config("spark.sql.adaptive.coalescePartitions.enabled", "true") \
+    .config("spark.sql.adaptive.skewJoin.enabled", "true") \
+    .config("spark.sql.adaptive.join.enabled", "true") \
+    .getOrCreate()
+
+
+Configuration File - spark-defaults.conf
+spark.sql.adaptive.enabled=true
+spark.sql.adaptive.coalescePartitions.enabled=true
+spark.sql.adaptive.skewJoin.enabled=true
+spark.sql.adaptive.join.enabled=true
+
+Explaination of properties used above
+
+spark.sql.adaptive.enabled: Main switch to enable AQE (default is false).
+spark.sql.adaptive.coalescePartitions.enabled: Enable dynamic coalescing of shuffle partitions.
+spark.sql.adaptive.skewJoin.enabled: Enable dynamic skew join optimization.
+spark.sql.adaptive.join.enabled: Enable dynamic switching of join strategies.
+	
+	
+what are statistics collected.?
+row count
+number of distinct values, histogram or cardinality. high cardinality = high number of unique values. column histograms, which can be used to improve selectivity and cardinality estimation or to detect data skew
+NULL values
+max/min values, etc

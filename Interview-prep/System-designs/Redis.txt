@@ -1,0 +1,20 @@
+Redis 
+
+Single threaded, in memory, key value hashtable data structure. it is also a distributed data structure. 
+
+its single threadrd way of working is streamlining the working instead of becoming bottleneck. 
+in memory implementation gives lighting fast response some times sub mili second responses. 
+the key value hashtable kind of data struture, here values can be of different types of data not only string but sorted sets, hashes, indexes. 
+
+Redis cluster - basically if multiple nodes are present in redis cluster then the keys are distributed using hashslots technique, similar to hashmap/hashtable. 
+a hask of key by modulo is the slot where key can be present. 
+a consistent hash can also be implemented. 
+this also brings in HOT key/ celebraty key issue, this can be avoided by appending a randon number at the end of key and thus routing the read request to multiple servers. this needs the key data needs to be replicated to different nodes in redis cluster. 
+
+
+Redis as cache - Redis can be used as cache to speed up the queries to databsee, especially in system where eventual consistency is ok with. hot key distribution and expiration policies. 
+
+Redis as a rate limiter can be implemented using automic increament comand to guard expensive services from excessive queries. 
+
+Streams and job queues - Redis streams function as distributed append only logs useful for building async job queues that ensure reliable order sequencial processing of items 
+

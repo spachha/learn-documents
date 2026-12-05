@@ -1,0 +1,132 @@
+Does GC happens for stack memory - 
+No, garbage collection (GC) does not happen on the stack memory. The stack and heap are managed differently due to their distinct allocation patterns. 
+Stack Memory Management
+The stack operates on a Last-In, First-Out (LIFO) principle. Memory allocation and deallocation are automatic and highly efficient: 
+When a function (method) is called, a stack frame is created to hold its local variables, parameters, and return address.
+When the function returns, its entire stack frame is automatically removed (popped off the stack), instantly reclaiming all the memory within that frame.
+Because the memory lifetime is strictly tied to the function's execution scope, there is no need for a garbage collector to explicitly manage it. The process is deterministic and handled by low-level CPU instructions. 
+
+Strong References: The most common type of reference (e.g., Object obj = new Object();). An object is not eligible for garbage collection as long as it is reachable via a chain of strong references.
+
+Soft References: Used for implementing memory-sensitive caches. An object that is only softly reachable can be garbage collected if the Java Virtual Machine (JVM) is low on memory but will likely be kept if memory is sufficient.
+
+Weak References: Objects that are only weakly reachable are eligible for garbage collection in the next garbage collection run, even if there is plenty of memory available. They are useful for implementing mappings where the existence of the mapping should not prevent the key or value from being reclaimed.
+
+Phantom References: Used for scheduling post-mortem cleanup actions more flexibly than the traditional finalize method. They are enqueued after the garbage collector determines an object is phantom reachable, allowing a program to know precisely when an object has been removed from memory. 
+
+
+Java memory model
+
+Young Generation This is the area where all newly created objects are initially allocated. It is optimized for fast allocation and frequent, fast garbage collection (known as a "Minor GC"). The Young Generation is further divided into three spaces:
+Eden Space: The initial allocation area for new objects.
+Survivor Spaces (S0 and S1): Two staging areas for objects that survive a Minor GC in the Eden space. One very important thing to note that any objects that make it to the survivor space gets tagged with an age counter. The algorithm will check this to see if it meets a threshold to go to the next stage: the old generation
+new objects begin in the eden space and gradually transition to survivor spaces as they survive multiple garbage collection cycles
+
+Old Generation (Tenured Generation) Objects that survive several Minor GC cycles and reach a certain age threshold are promoted from the Young Generation to the Old Generation. This area is for long-lived objects. Garbage collection here ("Major GC") happens less frequently but is more time-consuming as it involves a larger number of objects. 
+
+An additional, separate memory area is the Method Area, which stores per-class metadata, such as class definitions, method information, and static variables. 
+Permanent Generation (PermGen): In Java versions 7 and earlier, the Method Area was implemented as a fixed-size memory region within the heap called the Permanent Generation. Running out of this space would cause a java.lang.OutOfMemoryError: PermGen space.
+Metaspace: Starting with Java 8, PermGen was removed and replaced by Metaspace. Metaspace is allocated from native system memory (outside the Java heap) and can grow dynamically by default, which helps to avoid OutOfMemoryError issues related to class metadata. 
+
+GC types
+
+Serial - Serial Garbage Collector is the simplest type of garbage collector.
+It uses a single thread to handle all garbage collection tasks.
+When garbage collection is triggered, it pauses all running application threads.
+Serial Garbage Collector is used for small applications or embedded systems where memory is limited.
+java -XX:+UseSerialGC -jar ApplicationJar.java
+
+Parallel - 
+Parallel Garbage Collector is the default garbage collector in Java 8.
+It is also known as the throughput collector
+It uses multiple threads to perform garbage collection tasks. 
+Minor GC in the young generation is done with multiple threads, but GC and compaction is done with a single thread in the old generation.
+It is designed to maximize performance by making full use of available CPU resources.
+Parallel Garbage Collector is suitable for applications that need high performance and can tolerate some pauses, such as batch processing systems.
+Parallel Garbage Collector is better than the Serial Garbage Collector
+
+java -XX:+UseParallelGC -jar ApplicationJar.java
+Number of threads: -XX:ParallelGCThreads=<N>
+Pause time: -XX:MaxGCPauseMillis=<N>
+Throughput (time spent for GC compared to actual application execution): -XX:GCTimeRatio=<N>
+Maximum heap footprint: -Xmx<N>
+
+Serial Garbage Collector uses a single thread for garbage collection.
+Parallel Garbage Collector uses multiple threads to improve performance and reduce pause times.
+One problem with the parallel garbage collector is that it pauses the application during minor operations also.
+It is best suited for applications that can handle such pauses.
+If we are using JDK 8 then parallel garbage collector is the default garbage collector
+
+CMS - Concurrent Mark and Sweep Garbage collector
+Concurrent Mark-Sweep Collector is designed to minimize pause times by doing most of its work while the application is still running.
+It uses multiple threads to mark and clean up unreachable objects,  It uses multiple threads for both minor and major GC.
+As we know, Serial garbage collector and Parallel garbage collector freeze the running threads of the application while performing the garbage collection. But CMS Garbage collector will perform freezing of running threads i.e. application pause in two cases only:
+While performing the garbage collection, If there is a change in heap memory in parallel.
+While marking the referenced objects in the old generation space.
+Compaction for live objects isn't performed in CMS GC after deleting the unused objects, so the time paused is less than in other methods
+Concurrent Mark-Sweep Collector is used for applications that require low latency, such as web servers and interactive applications.
+Parallel Garbage Collector uses multiple threads but stops all application threads during garbage collection
+CMS Garbage Collector allows the application to keep running most of the time, reducing pause times.
+This GC was deprecated in Java 8u, and completely removed from 14u onwards
+java -XX:+UseParNewGC -jar ApplicationJar.java
+
+G1GC - 
+Garbage first (G1) was meant to replace CMS. G1 GC is parallel, concurrent, and incrementally compacting, with low pause-time
+G1 Garbage collector was introduced in JDK 7 and became the default garbage collector in Java 9.
+Designed for applications with large heap sizes (greater than 4GB).
+Divides the heap into multiple equal-sized regions (1MB to 32MB).
+G1 Garbage collector replaced the CMS collector due to better performance efficiency.
+Marks regions with active objects and prioritizes collection in regions with the most unused objects, hence the name "Garbage-First" (G1).
+Compacts free heap space after garbage collection, improving memory efficiency.
+
+java -XX:+UseG1GC -jar ApplicationJar.java
+
+ZGC (from Java 11)
+ZGC is a low-latency garbage collector introduced in Java 11.
+It is designed to handle large heaps with minimal pause times, typically in the range of milliseconds.
+java-XX:+UseZGC -jar ApplicationJar.java
+
+Shenandoah Garbage Collector
+Shenandoah is another low-pause-time garbage collector introduced in Java 12.
+It aims to reduce pause times by performing garbage collection concurrently with application threads
+java-XX:+UseShenandoahGC -jar ApplicationJar.java
+
+Few other JVM Arguments
+Option										Description
+			
+-Xms<size>									Sets the initial heap size.
+			
+-Xmx<size>									Sets the maximum heap size.
+			
+-XX:MaxMetaspaceSize=<size>					Sets the maximum metaspace size.
+			
+-XX:+HeapDumpOnOutOfMemoryError				Generates a heap dump when an OutOfMemoryError occurs.
+
+-XX:HeapDumpPath=<path>						Specifies the path to save the heap dump file.
+
+-XX:+PrintGCDetails							Prints detailed garbage collection information to the console.
+
+-XX:+UseContainerSupport					Optimizes JVM behavior in containerized environments.
+
+Setting of GC options 
+Option										Description
+
+-XX:+UseSerialGC							Enables the Serial Garbage Collector
+
+-XX:+UseParallelGC							Enables the Parallel Garbage Collector
+
+-XX:+UseConcMarkSweepGC						Enables the CMS Garbage Collector
+
+-XX:ParallelCMSThreads=<n>					Sets the number of threads to use
+
+-XX:+UseG1GC								Enables the G1 Garbage Collector
+
+-XX:+UseZGC									Enables the Z Garbage Collector
+
+-XX:+UseShenandoahGC						Enables the Shenandoah Garbage Collector
+
+-XX:ParallelGCThreads=<n>					Sets the number of threads for Parallel and G1 Garbage Collectors.
+
+-XX:G1HeapRegionSize=<size>					Sets the size of regions for G1 Garbage Collector.
+
+

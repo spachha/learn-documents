@@ -1,0 +1,90 @@
+What is Attention ?
+
+Attention vs Projection - 
+
+In deep learning and neural network architectures like Transformers, projection is the mathematical operation (using learned weight matrices) that transforms input vectors into Queries (Q), Keys (K), and Values (V), whereas attention is the core mechanism that uses these projected vectors to compute similarity scores and dynamically weight information across a sequence. 
+
+Projections prepare the data, and attention routes it.
+How Projections Enable Attention
+	Linear Transformations: Input tokens are multiplied by learned weight matrices (\(W^Q, W^K, W^V\)) to create Q, K, and V vectors.
+	Subspace Mapping: These projections map raw embeddings into specialized lower-dimensional or parallel representation spaces.
+	Parameter Tuning: Projections contain the actual learnable parameters optimized during network training via backpropagation.
+	
+What the Attention Mechanism Does
+	Score Calculation: It takes the dot product of the Query and Key projections to determine how relevant token pairs are to one another.
+	Softmax Normalization: Raw similarity scores are scaled and normalized into a probability distribution summing to 1.
+	Information Aggregation: The normalized weights are multiplied by the Value projection to produce context-aware updated representations
+
+Key Differences
+Feature						Projection											Attention
+Mathematical Role			Linear matrix multiplication (XW)					Dot-product similarity and weighted averaging
+Primary Function			Transforms vectors into spaces 						Dynamically routes and aggregates context across positions
+							suited for comparison
+Trainability				Direct learnable weights updated via gradients		Non-parametric routing based on computed scores
+
+
+
+suppose a sentence has n tokens. 
+each token get convrted into static embedding. 
+so if embedding is of 'd' dimentions. then it makes matrix of X shape = n * d size.  
+
+The model will also a dediacted learnable parameter matrix for queries denoted as Wq. 
+
+Weights vs Biases
+
+Weights - weight is how much effect of nurons onto each other, this is defined by weights. this is trainable parameter. 
+
+Bias - is LLM defined parameters as its own "Bias" or personal nudge/preferances or personal choices, this is not trainable parameter. 
+
+
+========================================================================================================================
+Query, Key and Value -
+
+	In the attention mechanism—the core engine of modern AI models like Transformers—Query (Q), Key (K), and Value (V) are specialized vector representations of the input text.
+	The easiest way to understand them is through the analogy of a search engine or database lookup:
+	
+	🔍Query (Q): What am I looking for? This represents the current word or token that is trying to understand its context by looking at other words.
+	🏷️ Key (K): What do I contain / what can I offer? This acts like a searchable index or label for every word in the sequence.
+	📄 Value (V): What information do I actually hold? This is the actual semantic content of the word, which gets extracted once a match is found
+
+How They Work Together (The 3-Step Process)
+	For every single word in a sentence, the model calculates a Q, K, and V vector by multiplying the word's initial embedding by three separate, learned weight matrices W_{Q}, W_{K}, W_{V}
+	
+Step								Score Relevance	
+Action								Multiply the Query of your current word by the Keys of all other words
+Mathematical Concept				Dot Product: \(Q \cdot K^T\)
+Intuition1. 						"How relevant is every other word to the word I am currently processing?"
+
+Step								Normalize
+Action								Scale the scores and pass them through a mathematical function
+Mathematical Concept				Softmax Function
+Intuition1. 						Converts the raw scores into absolute percentages (weights) that add up to 100%
+
+Step								Extract Meaning
+Action								Multiply these percentages by the Value vectors of each word
+Mathematical Concept				Weighted Sum
+Intuition1. 						Attention(Q,K,V)Combines the most relevant information to form a new, deeply contextualized meaning of the word
+
+				
+A Concrete Example
+	Consider the sentence: "The bank of the river was muddy."When the model processes the word "bank" (\(Q_{bank}\)):It compares \(Q_{bank}\) against the Keys of all words in the sentence (\(K_{the}\), \(K_{bank}\), \(K_{of}\), \(K_{river}\), etc.).
+	The highest similarity score will occur between \(Q_{bank}\) and \(K_{river}\) because the model has learned that "river" strongly relates to a certain definition of "bank".
+	The Softmax function turns this into a high percentage weight for "river".
+	The model multiplies this high weight by the Value of "river" (\(V_{river}\)).
+	As a result, the final output representation of the word "bank" pulls in the context of "river," allowing the AI to correctly understand it as a landform rather than a financial institution.
+	
+how Wk, Wq, Wv gets created?
+1. The Setup (Initialization)
+	Before training begins, the model creates three weight matrices: Wq, Wk, Wv. These matrices are filled with small, random numbers (often using initialization methods like Xavier or Heinit). Their job is to transform the input embeddings into the Q, K, and V vectors.
+	
+2. The Forward Pass (Making a Prediction)
+	During training, an input sentence is converted into token embeddings (X). The model calculates Q, K, and V by multiplying the input by the current weights:Q = X * Wq , K = X * Wk , V = X * Wv These vectors are then used to calculate Attention, which allows the model to figure out which words relate to each other. The model passes this data through the rest of its layers to generate an output (e.g., predicting the next word).
+
+3. Measuring the Error (Loss Function)
+	The model compares its predicted output to the actual correct answer (the ground truth). It uses a Loss Function (like Cross-Entropy Loss) to calculate a single number representing how wrong or right its prediction was.
+	
+4. The Backward Pass (Backpropagation & Gradient Descent)
+	This is where the actual "calculation" of the weights happens:Gradients are calculated: The model uses the chain rule of calculus to work backward from the loss error. It calculates a "gradient" for Wq, Wk, Wv. The gradient tells the model how much the error would change if a specific weight was increased or decreased.Weights are updated: An optimization algorithm (like Adam or SGD) updates the weights by shifting them in the opposite direction of the gradient to reduce the error.
+	New Weight = Old Weight - (Learning Rate) * Gradient
+	The training process repeats this loop millions of times over massive datasets. As the loss decreases, the random numbers in Wq, Wk, Wv gradually fine-tune into precise mathematical representations of how language works
+	

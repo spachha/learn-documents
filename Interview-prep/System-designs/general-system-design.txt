@@ -1,0 +1,7 @@
+CAP therom
+
+C - consistency
+A - availability
+P - Partition tolerance
+
+CAP threrom says, with Partition tolerance you can achieve either consistancy (all nodes see the same data) or availability (every request gets a response) and not both. 

@@ -1,0 +1,13 @@
+Key Features: 
+Functional interface
+Lambda Expressions, 
+Method references
+Stream API (functional data processing), forEach() for collections, 
+Optional, 
+Java Time API (JSR 310), 
+Default/Static methods in Interfaces.
+
+
+Java optional class
+
+Optional.get()

@@ -1,0 +1,152 @@
+
+######Cache types - based on where cache reside
+
+**External cache
+
+client -> App servers -----> Cache
+			|
+			|
+			|
+			Database 
+			
+Cache miss
+
+multiple app servers can share external cache. 
+
+external cache - Redis, memcache
+
+
+**In-process caching
+
+Cleint -> App servers
+			(cache) 
+			
+Each app server contains its own cache. 
+everycache reads from database to update its cache in case of cache miss.
+in process cache saves on extra network hop in case of external cache. 
+Use case - Low level cache, 
+			ultra low latency response. 
+			
+
+			
+*** CDN - Content delivery network. 
+
+Content reside on different servers across the globe. 
+network wise they are closer to the requests, avoids unrequired all request flowing to main server. 
+client request -> CDN -> cache miss -> origional server. 
+
+what is cache?
+Public API reponses
+HTML pages
+Media files - images, audio, video 
+some what personlized content also.
+
+
+*** Client - side cache. 
+It resides on client machine. 
+for mobile apps, http cache, local storage 
+its super fast. 
+less control over it, so validation or updation is problem. 
+for mobile apps offline storage and then synching when network is available. 
+
+
+
+######Cache types - based on when cache gets updated. 
+
+1. Cache-aside - this imp and use form interview point of view. 
+
+client - app server 1 ---> Cache 
+					2 ----> DB
+
+here in case data is not there in cache then cache miss happens and then a more expensive operation of DB search will take place and then add it to cache and gives response to client. 
+It keeps cache lean as it keeps only data which has been read atleast once. 		
+
+2. Write through cache 
+Cleint - app server -- cache -- DB
+here client/app server write it to cache first and then it internally writes to database. write operation consider successful only when both cache and DB written gets successful. 
+Redis and memcached nativel does not support this. 
+developers needs to add extra steps to implements this. 
+Spring cache, hazelcast support this functionality. 
+it actually writes data to cache which needs to be written to database, instead of data which reads frequently. so possibility of unnecessary cache bloating or cache increase is there. 
+it also suffers dual write issue. id cache write success, but DB write fails then it adds up lot of complexity to mainstain consistency. especially in distributed systems. where distributed consistency maintaince is hard. 
+
+this example is useful when read must always return the most written data, and a slight delay in case of writting is permisible.
+
+
+3. write - behind/  Write-back
+
+client - app server 1 ---> cache -- Aync flush/ batch sustem flush/ event based update system ---> DB
+
+cache keep updating DB asynchronously in the background
+cons - if cahce fails or crash then a data loss is inevitable. 
+in case of analytics, system behavior analysis type of application where few data loss is permitable this pattern is ok. 
+
+4. Read - Through 
+
+client - app server 1 ---> Cache ---> DB
+					
+Here, its similar to cache aside, but difference is cache itself pull the the cache miss data from DB, insterad of program pulling it from DB and updating cache. 
+
+here cache acts as proxy to DB. 
+CDN network works on this model. 
+
+
+######Cache eviction policies. 
+
+LRU - Evicts items that havent been used recently, most common and balanced default. 
+Linkedlist or PriorityQueue
+
+LFU - Least frquently items evicted first, even of they have been accessed recently, good for highly skewed access patters. 
+
+FIFO - Evict oldest item first, simple, but rarely good choice for good cache. 
+
+Time to live(TIL) - Each cache items has expiration time, as time crosses then items get removed from cache. good for API responses as they becomes stale. 
+
+
+
+######Cache Issues 
+
+1. Cache stampade(Thundering heard)
+
+a lot client request misses cache and all of them tries it load form database, then there is enormous load on DB at a time. 
+how to avoid this is allow only one request to update the cache and keep others waiting for cache update
+second option is warming up of cache,  proactively update cache before cache miss happens. 
+
+
+2. Cache consistency. 
+This happens when cahce and DB returns different values. as app servers are writting to DB and reads are happening from cache. as cache eviction happens after soem delay. 
+to solve this,
+	invalidate cache item after write, so cache miss will happen and latest data will be read from DB
+	can keep very short TTL, so it will expire frequently and DB read will happen
+	access that this is ok to have diff output from cache and DB, as per use case. like comments event if showed after 5 mins thats ok. 
+	
+	
+3. Hot Keys ( few cache items getting lot of hit )
+	some cache keys are getting extreme high reads, so cache is significallntly loaded for that hot keys. 
+	to solve this, replicate hot key in multiple cache servers. shard hot keys to multipel cache servers. hot keys data can be pulled round robin way from sharded servers, just to load all cache servers evenly
+	move hot keys data to App servers local cache, just to avoid n/w hop to pull it form cache servers. 
+	
+	
+HOW to approach this probelm of caching
+
+When to do caching
+	read heavy load - like 100 mil active user, 20 req per day so very high read data
+	expensive queries - joinign multipel tables, every time it calculation expensive, and common for most users
+	high database CPU - reduce DB load
+	latency requirements - response should be ~ 100ms 
+	
+How to introduce caching
+	identify the bottleneck 
+	decide what to cache
+	chose right cache architecture
+	set an eviction policy
+	address the downsides
+ 
+
+
+
+
+
+
+
+

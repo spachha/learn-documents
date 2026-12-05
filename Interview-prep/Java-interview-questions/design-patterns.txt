@@ -1,0 +1,155 @@
+SOLID design principals - create more maintainable, flexible, scalable, and understandable software
+
+S - Single responsibility (SRP)
+Description: A class should have only one reason to change, meaning it should have a single, well-defined job.
+Java Example: A Book class should manage only book data, while saving the book to a database or printing its details should be handled by separate DatabaseSaver and BookPresenter classes.
+
+O - Open/Closed Principle (OCP)
+Description: Software entities (classes, modules, functions, etc.) should be open for extension but closed for modification.
+Java Example: Instead of using if-else statements in a PaymentProcessor class to handle different payment types, use a PaymentMethod interface. New payment methods like PayPalPayment can then implement this interface and be added without modifying the existing, stable PaymentProcessor code.
+
+L - Liskov Substitution Principle (LSP)
+Description: Derived classes must be completely substitutable for their base classes without altering the correctness of the program.
+Java Example: In an inheritance hierarchy with a base Bird class that has a fly() method, a Penguin subclass violates LSP because penguins cannot fly. A better design would be to have a more general Animal class, and a separate FlyingAnimal class or interface for flight functionality.
+
+I - Interface Segregation Principle (ISP)
+Description: Clients should not be forced to depend on interfaces or methods they do not use.
+Java Example: Instead of one large Vehicle interface with drive(), stop(), refuel(), and openDoors() methods, it is better to have separate Drivable, Refuelable, and HasDoors interfaces. A Bike class only needs to implement the relevant interfaces, such as Drivable and Refuelable, without being forced to implement an irrelevant openDoors() method.
+
+D - Dependency Inversion Principle (DIP)
+Description: High-level modules should not depend on low-level modules; both should depend on abstractions (interfaces or abstract classes).
+Java Example: A UserService (high-level module) should not directly instantiate a JdbcUserRepository (low-level, concrete module). Instead, both should depend on a UserRepository interface. The specific implementation is provided through dependency injection, making the UserService flexible and easy to test with different repository types. 
+
+
+Creational - Singleton, Factory Method, Abstract Factory, Builder, and Prototype. , 
+Structural -  Adapter, Decorator, Facade, Proxy, Composite, Bridge, and Flyweight. ,
+Behavioral - Observer, Strategy, Command, Chain of Responsibility, Iterator, State, Template Method, and Visitor
+
+Design patterns in Java are reusable, proven solutions to common problems that arise during software design. They are not specific lines of code but rather conceptual blueprints that help developers write maintainable, scalable, and flexible code by defining best practices for object interaction and system structure. The classic Gang of Four (GoF) patterns are divided into three main categories: Creational, Structural, and Behavioral. 
+
+Creational
+
+Abstract Factory Pattern - Factory of factory, basically it create high level factory which createa a instance, which in turn is a factory which actually create a instance specific to requirement, implementation available. 
+
+javax.xml.parsers.DocumentBuilderFactory: This is a classic example. DocumentBuilderFactory is an abstract factory that creates a DocumentBuilder instance (a concrete factory) which, in turn, creates Document objects (products) to parse XML. The specific implementation of the builder depends on the underlying XML parser available at runtime, which the client code is unaware of.
+javax.xml.transform.TransformerFactory: Similar to the Document Builder Factory, this abstract factory creates Transformer objects for applying transformations to XML data.
+javax.xml.xpath.XPathFactory: This factory creates objects for working with XPath expressions.
+Java Database Connectivity (JDBC): The core mechanism for obtaining a database connection, DriverManager.getConnection(), acts as an abstract factory (or uses one internally) by returning a vendor-specific Connection object based on the connection URL and available drivers. The application code uses the generic Connection interface, decoupling it from the specific database vendor (e.g., MySQL, Oracle, PostgreSQL)
+
+
+
+Factory Pattern
+The Factory pattern is widely used in internal Java APIs and core libraries to decouple the client code from concrete class implementations, centralize object creation logic, and allow for flexibility and extensibility. It promotes programming to an interface rather than a concrete class. 
+
+java.util.Calendar: The getInstance() methods in the Calendar class return different concrete subclasses (e.g., GregorianCalendar) based on the default or specified time zone and locale, without the client code needing to know the specific implementation class.
+java.text.NumberFormat: Similar to Calendar, the getInstance() methods in NumberFormat return a matching number format for the current locale, allowing the system to provide the appropriate concrete implementation.
+Wrapper Classes (Boolean, Integer, etc.): The valueOf() static methods in wrapper classes often use a factory approach to create objects, sometimes caching frequently used values (like Boolean.TRUE and Boolean.FALSE) to save system resources and avoid duplicate object creation.
+java.util.ResourceBundle: The getBundle() method acts as a factory, returning different ResourceBundle implementations based on the locale and resource name.
+JDBC (Java Database Connectivity): The application code does not need to know the specific database driver classes. Instead, it uses DriverManager.getConnection() (a form of factory method) to obtain Connection, Statement, and other objects, allowing the back-end database to be changed with minimal code modification.
+
+
+Singleton - 
+Single Instance: Ensures that only one object of the class exists in the Java Virtual Machine (JVM).
+Global Access Point: Provides a single, static method (commonly named getInstance()) to access the sole instance from anywhere in the application.
+Controlled Instantiation: A private constructor prevents other classes from using the new operator to create additional instances. 
+
+java.lang.Runtime: Every Java application has a single instance of Runtime that allows the application to interface with the environment in which it is running. The current runtime can be obtained via the static Runtime.getRuntime() method.
+java.awt.Desktop: Used in Abstract Window Toolkit (AWT) applications to represent the user's desktop, with a single instance accessed through Desktop.getDesktop().
+java.lang.System: Manages system resources, including the security manager, accessible via System.getSecurityManager().
+Logging Systems: Many logging frameworks (such as LogManager) use the pattern to centralize log handling and ensure all messages write to a single output source, preventing data corruption from concurrent access to a shared log file
+
+Configuration Managers: Centralizing access to application settings loaded at startup, ensuring consistency across all components.
+Database Connection Pools: Managing a single pool of database connections to optimize resource use and prevent the database server from being overwhelmed.
+Caching Services: Using a single, in-memory cache instance ensures all application components share the same cached data.
+Thread Pools: Ensuring that the same thread pool is used throughout the application to manage worker threads efficiently.
+
+
+Builder design pattern
+The internal builder pattern in Java uses a static nested class to construct a complex object step-by-step, ensuring immutability and improving readability compared to constructors with many optional parameters. 
+
+The Builder pattern is used internally in Java to construct complex, often immutable, objects with many configuration options in a readable and safe manner. 
+StringBuilder and StringBuffer: These are the most classic examples. They efficiently construct strings by using append() methods in a chain, which return the current builder instance at each step, before the final toString() method produces the immutable String. This approach is more performant than repeated string concatenation, which creates a new String object each time
+
+
+Prototype - 
+Performance Optimization: When creating a new object from scratch (e.g., involving database calls, network requests, or complex computations) is time-consuming or resource-intensive, cloning an existing, fully initialized object (the prototype) is significantly more efficient.
+Avoiding Subclassing: The pattern allows an application to create various object configurations at runtime by cloning and modifying a set of prototypes, rather than creating a deep hierarchy of subclasses for each configuration.
+Decoupling Client Code: The client code can create new objects without being coupled to their concrete classes; it only needs to interact with the common Cloneable interface or an application-specific prototype interface.
+Managing Complex Objects: In scenarios such as document management systems or graphic editors, a base template (prototype) can be cloned and then customized, which is a more efficient way to manage variations of complex objects. 
+In Java, the internal use of the Prototype pattern is primarily seen in the built-in Object.clone() method and the Cloneable interface, which provide a mechanism for creating new objects by copying existing instances
+A Java class is a blueprint for creating objects, while an object is an instance of that class. The Prototype design pattern is a specific creational design pattern that uses an existing object (the prototype) to create new objects by copying it, rather than creating them from scratch using the new operator. 
+
+
+
+
+
+
+##############
+
+Structural -  Design patterns
+
+Adapter - 
+The Adapter design pattern in Java acts as a bridge between two incompatible interfaces, allowing them to work together without modifying their source code. This is typically achieved using object composition, where an adapter class implements the interface the client expects, while internally holding an instance of the class being adapted (the "adaptee"). 
+A common internal Java example is the InputStreamReader class, which adapts a byte-oriented InputStream to a character-oriented Reader interface. 
+It connects 2 different classes to work together. 
+
+
+Decorator - 
+The Decorator design pattern dynamically adds new behaviors or responsibilities to an object without modifying its core class, which aligns with the open/closed principle. 
+A classic "internal" Java example of this pattern is found in the java.io library classes, such as InputStream, OutputStream, Reader, and Writer
+
+
+Facade - 
+The Facade design pattern provides a simplified, unified interface to a complex subsystem, hiding its internal components and logic from the client. 
+implified Usage: The client interacts with fewer methods on the facade instead of managing multiple calls to different subsystem classes.
+Decoupling: The client code is not tied to the internal complexity of the subsystem.
+Maintainability: Changes in subsystem components mainly affect the facade, reducing the impact on client code. 
+A real-world example in Java is the JDBC DriverManager which acts as a facade for various database-specific classes and connection logic. 
+
+Proxy - 
+The Proxy design pattern in Java provides a surrogate or placeholder for another object to control access to it. The "internal" aspect refers to the proxy existing within the application's code to manage an object, as opposed to a network proxy. 
+A common example uses a proxy to control access to a resource-intensive object (lazy loading). 
+Mockito is example of proxy design pattern - Mockito dynamically generates proxy classes at runtime using libraries like CGLib or Byte Buddy. These generated proxies: 
+EJB - Yes, Enterprise JavaBeans (EJB) architecture is a classic example of the Proxy design pattern
+
+
+Composite - 
+The Composite design pattern allows you to treat individual objects and a composition of objects uniformly, which is ideal for representing hierarchical or part-whole structures in Java. A common internal example within the Java libraries is the java.awt.Container class, which can contain other components, including other containers. 
+
+Bridge - 
+The Bridge design pattern decouples an abstraction from its implementation, allowing both to vary independently. The core idea is to favor composition over inheritance, where the abstraction holds a reference to the implementation interface
+
+
+Flyweight- Flyweight design pattern aims to minimize memory usage by sharing common data between multiple objects. It is especially useful when dealing with large numbers of similar objects to improve performance and reduce memory footprint
+An excellent example of an internal flyweight pattern in core Java libraries is the Integer.valueOf(int) method (and other similar wrapper classes like Byte, Short, and Long), which caches frequently used values. Another prominent example is the String constant pool. 
+
+
+##############
+
+Behavioral - Design patterns
+
+Observer - The Observer design pattern is used to define a one-to-many dependency between objects, so that when one object (the Subject) changes its state, all its dependents (the Observers) are notified and updated automatically. 
+A common "internal" Java example of this pattern is in event handling, such as in GUI frameworks (like Swing or JavaFX) or the older java.util.Observer and java.util.Observable classes
+
+Strategy - The Strategy design pattern in Java encapsulates a family of algorithms into separate classes, allowing a client to select and switch between them dynamically at runtime. 
+A classic example is a shopping cart application that supports multiple payment methods (Credit Card, PayPal, etc.). 
+File compression utilities can employ the Strategy pattern to offer different compression methods (e.g., ZIP, GZIP, TAR) to the user
+
+
+Command - The Command design pattern in Java encapsulates a request as an object, which decouples the sender of a request from the receiver that performs the actual operation.
+
+
+Chain of Responsibility - The Chain of Responsibility design pattern creates a chain of processing objects, where each handler decides whether to process a request or pass it to the next handler in the sequence. This promotes loose coupling between the sender and receiver of a request. 
+Typical in web mvc interceptors, controller, requet handler create a chain of responsibilities. 
+
+Iterator - In Java, an internal iterator is a type of iterator where the control of the iteration is handled by the iterator itself (or the aggregate object), and the client only needs to provide a function or action to be performed on each element. Java's built-in for-each loop (enhanced for loop) and methods like forEach() on Iterable collections implicitly use this style
+
+
+State - The State design pattern in Java allows an object to change its behavior when its internal state changes, essentially appearing to change its class. This is achieved by encapsulating state-specific logic into separate, interchangeable classes and delegating the context's behavior to the current state object. 
+
+Template Method - 
+The Template Method design pattern defines the skeleton of an algorithm in a superclass, deferring some steps to subclasses. This ensures the overall structure (the "template") of the algorithm remains unchanged, while allowing for specific implementations of individual steps. 
+
+Visitor - 
+The Visitor design pattern lets you separate algorithms or operations from the objects they operate on, promoting cleaner code and extensibility without modifying existing classes. A common Java example involves calculating shipping costs for different items in a shopping cart. 
+

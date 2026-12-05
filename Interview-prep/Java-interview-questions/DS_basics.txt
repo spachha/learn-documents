@@ -1,0 +1,64 @@
+Tree Traversals
+
+Deapth First search (DFS)
+In-order - root in middle - left - root - right
+pre-order - root at start - root - left - right
+post-order - root at last - left - right - root
+
+DFS - Iterative approach
+void inorderTraversal(TreeNode node) {
+    if (node == null) 
+		return;
+    inorderTraversal(node.left);
+    System.out.print(node.val + " ");
+    inorderTraversal(node.right);
+}
+
+
+DFS - stack based
+public List<Integer> preOrderTraversal(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Stack<TreeNode> stack = new Stack<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode node = stack.pop();
+            result.add(0, node.val); - since root is added before moving to left or right, its a pre order traversal
+
+            if (node.left != null) stack.push(node.left);
+            if (node.right != null) stack.push(node.right);
+        }
+
+        return result;
+    }
+
+
+Breadth First Search(BFS) - Queue based
+void levelOrderTraversal(TreeNode root) {
+    if (root == null) return;
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.add(root);
+
+    while (!queue.isEmpty()) {
+        TreeNode node = queue.poll();
+        System.out.print(node.val + " ");
+
+        if (node.left != null) queue.add(node.left);
+        if (node.right != null) queue.add(node.right);
+    }
+}
+
+
+
+Basic implementations of DS in java
+
+Stack - Stack<Object> stack = new Stack<>();
+Queue - Queue<Object> queue = new LinkedList<>();
+Map - Map<String, String> map = new HashMap<>();
+Set - Set<String> set = new HashSet<>();
+LinkedList = List<Object> linkedList = new LinkedList<>();
+arrayList = List<Object> list = new ArrayList<>();
+Array = Object[] objects = new Object[5]; Objects[] objects = new Object[]{1,2,34,5};
+

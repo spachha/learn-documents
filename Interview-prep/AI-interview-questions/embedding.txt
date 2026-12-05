@@ -1,0 +1,458 @@
+What is Tokenization? 
+
+The best tool for text tokenization in AI and Natural Language Processing (NLP) is the Hugging Face Tokenizers library, prized for its blazing-fast Rust implementation, while spaCy is top choice for traditional linguistic tasks, and SentencePiece excels at unsupervised subword training.
+	For Large Language Models & Deep Learning (Subword Tokenization)
+		Hugging Face Tokenizers: Super fast, handles BPE and WordPiece, and syncs directly with modern transformer models.
+		SentencePiece: Google's open-source library; great for raw, unsegmented multilingual text processing.
+		Tiktoken: OpenAI’s ultra-fast BPE tokenizer designed specifically for GPT-3 and GPT-4 mode
+		
+Tokenization split words, sentences into tokens. 
+
+different types of tokenization 
+	- Word tokenization
+		split the text into individual words based on spaces
+		Each word is trated as 1 unit and does not break further into characters. 
+		Simplest approach, but only effective for basic text processing. 
+		disadv - can not handle unseen or complex words, ignores context within words, misspelled words difficult to handle. 
+	- Character tokenization
+		breaks sentence into individual characters
+		works same for all languages
+		does not depend on word or vocab
+		does not face any issue with unknown words
+		Language independent
+		but it increses sequence length and slower to process. 
+	- Subword tokenization
+		breaks long or complex words into smaller parts
+		helps handle unknown words
+		balance on word and character levels
+		e.g playing - play , ing
+		it can handle unseen words, reduces vocab size. 
+		it is complex then word tokenization, and can break words unnaturally sometimes. 
+	- Sentence tokenization
+		This split entire text block into sentences, based on pubctuation marks like .,!?
+		helps in divide large text into smaller parts
+		useful for summarization and analysis
+	- N-gram tokenization
+		group words to form as token
+		can be 2-gram or 3-grams to group 2 or 3 words together
+		can better handle context
+		useful for prediction tasks
+		but it increases data size and need more system resources to process. 
+	- BPM - Byte pair encoding 
+		BPM is subword tokenization technique that split words into frequently occuring char sequences. 
+		merges the most frequent pairs of chars or subwords
+		reduces vocab size while preserving meaning
+		widely used in moden NLP models. 
+		it can handle rate or unknown words effectively
+		creates balanced vocab size. 
+		but it requires training on large dataset
+		can be complex to implement. 
+
+Claude uses a proprietary byte pair encoding (BPE) tokenizer trained specifically on Anthropic's training data
+
+GPT models use Byte Pair Encoding (BPE), a subword tokenization algorithm. It splits text into manageable chunks by iteratively merging the most frequent pairs of bytes or characters
+
+Google's Gemini uses a subword tokenization method powered by SentencePiece.
+
+
+Vocabulary Sizes of Major LLM Families
+Google Gemma 2 / Gemma 3: ~256,128 tokens (SentencePiece/Unigram)
+OpenAI GPT-4o / newer GPT series: ~200,000 tokens (o200k_harmony)
+Mistral (Newer models / Ministral 3): ~131,000 tokens (Tekken tokenizer)
+DeepSeek-V3 / DeepSeek-R1: ~129,000 tokens (Byte-level BPE)
+Meta Llama 3 / 3.1 / 3.2: 128,256 tokens
+Cohere Command R+: ~256,000 tokens
+Microsoft Phi-3 / Phi-4: ~32,000 to 128,000 tokens depending on version
+Qwen 2.5 / Qwen 2: 151,646 tokens
+T5 / Llama 2 (Older generation): 32,000 tokens
+OpenAI GPT-3 / GPT-3.5: ~50,257 tokens (p50k_base / cl100k_base used 100,277)
+
+Full-word vocabularies would require 500,000+ entries to cover English alone
+Character-level models lose semantic context and create extremely long sequences
+Subword tokenization (BPE) balances coverage and efficiency with 32K–100K tokens
+
+-----------------------------------------------------------------------------------------------------------
+BPE - Byte-Pair encoding - toknization method 
+It start with individual characters, ad those to vocab, then start with adjust chanracters, and add them to vocab. why it is called Byte pair ancoding, the lowest possible division for any char set is Byte. and adjusant bytes checked for their appearance frequency. 
+Every word is a token - this way there will be too many tokens and the vocan size will increase more than 500K. 
+Every character as token - this way it will be too small, the processign of each token through nural network is too much work. also it will loose on meaning of word. 
+so in BPM, as characters joined together to identify frequencies and then can be used as tokens. 
+
+e.g. 
+hug
+hugs
+bug
+bugs
+step 1 - h u g s b 
+step 2 - h u g s b ug
+step 3 - h u g s b ug hug
+step 4 - h u g s b ug hug bug
+
+there is no concept of vector embeddign for unknown word, word is always split into characters or sub words. 
+the model learns roots and prefixes instead of every full word. 
+
+
+-----------------------------------------------------------------------------------------------------------
+Other tokenization methods 
+- wordpiece - Uses a likelihood-based approach rather than raw frequency count to choose which subword pairs to merge. Google's BERT model uses this method
+
+-unigram - Starts with a large set of possible subwords and prunes away the least useful tokens based on a probabilistic language model
+
+-sentencepiece - Treats spaces as part of the text stream rather than pre-tokenizing into words. It works raw on text and suits languages without clear space boundaries
+
+
+-----------------------------------------------------------------------------------------------------------
+
+What is Embedding? 
+
+in nut-shell, a sentence, word or token converted into list of numbers. 
+Text = [123, 133, 32, 0.343, 0.345345, 0.756, 56, 67]
+
+1. Character ASCII / Unicode Values
+
+The most basic, algorithmic way to turn a single word into a list of numbers is by retrieving the underlying numerical code for each letter.
+How it works: Each character is evaluated individually.
+Output type: A list of integers.
+Python Example:
+pythonword = "Token"
+numbers = [ord(char) for char in word]
+print(numbers)  # Output: [84, 111, 107, 101, 110]
+
+
+
+2. Subword Tokenization (Token IDs)Modern AI language models do not look at words as text; they break down words into familiar subword chunks and assign each chunk a specific lookup number from a massive preset vocabulary list.
+How it works: An established library like Hugging Face Transformers maps words to a static vocabulary array.
+Output type: A single integer or a tiny list of integers representing word parts.
+
+Python Example:
+python
+
+from transformers import AutoTokenizer
+
+# Load a standard pretrained model's vocabulary
+tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
+
+# Encode text into a list of numbers (token IDs)
+token_ids = tokenizer.encode("tokenization")
+print(token_ids)  # Output: [101, 19204, 3989, 102] (Includes start/end structural ids)
+
+
+3. Word Embeddings (Semantic Vectors)
+If you want your list of numbers to represent the actual meaning of the word, you need an embedding algorithm [0.14]. This plots the word inside a high-dimensional space so similar words have similar numbers [0.14].
+How it works: Pretrained algorithms process the token ID and generate a sequence of decimals (often 100 to 1,536 numbers long) representing context.
+Output type: A long array of floating-point decimals.
+Python Example:
+python
+import spacy
+
+# Load a medium English language pipeline
+nlp = spacy.load("en_core_web_md")
+
+# Generate the dense numerical vector
+word_vector = nlp("token").vector
+print(list(word_vector[:5]))  # Prints the first 5 dimensions: [-0.1124, 0.5481, ...]
+
+-----------------------------------------------------------------------------------------------------------
+More advanced models available through API's. 
+
+How to convert a word/token to list of numbers? 
+
+The best way to convert tokens into a semantic vector is to use a pre-trained Transformer-based embedding model like BERT, RoBERTa, or modern sentence-transformers. These models process tokens through self-attention layers and apply mean pooling or a special classification token to output a dense, high-dimensional vector capturing full context and meaning.
+
+Popular Embedding Models
+	Sentence-Transformers (SBERT): Best for sentence and paragraph meaning.
+	OpenAI Embeddings (text-embedding-3): Great for fast, high-quality cloud APIs.
+	Cohere Embed: Strong alternative for multi-lingual and enterprise tasks.
+	BERT / RoBERTa: Good for fine-tuning on custom domain data.
+	Popular Hugging Face Models & Vector Sizes
+	all-MiniLM-L6-v2: 384 dimensions
+	all-mpnet-base-v2: 768 dimensions
+	BAAI/bge-small-en-v1.5: 384 dimensions
+	BAAI/bge-base-en-v1.5: 768 dimensions
+	BAAI/bge-large-en-v1.5: 1,024 dimensions
+	intfloat/e5-large-v2: 1,024 dimensions
+	thenlper/gte-large: 1,024 dimensions
+	
+	OpenAI - 
+		text-embedding-3-large - 3072 dimensions
+		text-embedding-3-small - 1536 dimensions
+		text-embedding-ada-002 - 1536 dimensions
+		
+	Claude - Anthropic does not provide native embedding models or an embedding generation API for Claude. When building Retrieval-Augmented Generation (RAG) or semantic search pipelines to feed data into Claude, developers use third-party embedding providers (such as Voyage AI, Cohere, or OpenAI) alongside a vector database. 
+		Voyage AI: Widely cited by Anthropic ecosystem guides as a preferred embedding partner.
+		voyage-3 - 1,024 dimensions
+		voyage-3-large - 2,048 dimensions
+		
+	Google - Google's modern embedding portfolio centers around unified multimodal models and efficient on-device alternatives. They use Matryoshka Representation Learning (MRL), letting you truncate default high-dimensional vectors to smaller sizes for efficiency without major quality loss
+		Gemini Embedding 2 - multi model - 3072 dimensions - customizable to down sizes (768, 512, 256) vis MRL. 
+		Gemini Embedding 001 / Legacy Gecko - 3072 (gemini-embedding-001) or 768 (older Gecko text models)
+		
+	High-Dimension Text Embedding Models
+		Qwen3-Embedding-8B: Up to 4,096 dimensions (user-adjustable down to 32).
+		OpenAI text-embedding-3-large: Up to 3,072 dimensions (supports Matryoshka truncation).
+		Zembed-1: Up to 2,048 dimensions with flexible reduction.
+		Voyage 4 Large: 2,048 dimensions.
+		Cohere Embed v4: 1,536 dimensions.
+-----------------------------------------------------------------------------------------------------------
+
+What is there inside GPT2 model - https://huggingface.co/openai-community/gpt2/blob/main/model.safetensors
+Context length = 1024
+vocab size = 50257
+each token is embedded into 768 dimention of vector. 
+parameters - 
+
+h0 to h11 are 12 sequncial hidden transformer layers
+
+Embedding Weights: 
+	transformer.wte.weight (token embeddings) 
+	transformer.wpe.weight (position embeddings).
+
+Transformer Blocks (0 to 11): Inside each of the 12 layers, you will find:
+	Attention weights: transformer.h.0.attn.c_attn.weight and bias (which combine the Query, Key, and Value matrices).
+	Projection weights: transformer.h.0.attn.c_proj.weight and bias.
+	Layer Normalization: transformer.h.0.ln_1.weight, transformer.h.0.ln_2.weight, and their respective biases.
+	Feed-Forward Network (MLP): transformer.h.0.mlp.c_fc.weight (expansion layer) and transformer.h.0.mlp.c_proj.weight (contraction layer), 
+	plus biases.Final LayerNorm: transformer.ln_f.weight and bias.
+
+
+https://huggingface.co/openai-community/gpt2/tree/main
+vocab.json - token number and token listed here. 
+corrsoponding token number and its embedding vector is mentioned in wte.weight (token embeddings) 
+
+weights multiply input data to scale how much an incoming feature matters, 
+while biases add a fixed value to shift the result up or down
+
+Z = w * x + b
+
+--- Printing vectors for the first 5 vocabulary tokens ---
+Token ID 0 | Text: '!'
+Vector (first 5 dimensions): [-0.11010301113128662, -0.03926672413945198, 0.03310750797390938, 0.13382644951343536, -0.04847569391131401]... (length 768)
+
+Token ID 1 | Text: '"'
+Vector (first 5 dimensions): [0.040340326726436615, -0.04861503466963768, 0.04624869301915169, -0.09900099039077759, 0.08258584141731262]... (length 768)
+
+Token ID 2 | Text: '#'
+Vector (first 5 dimensions): [-0.12746179103851318, 0.04793795570731163, 0.18410144746303558, -0.08931495249271393, 0.08311880379915237]... (length 768)
+
+Token ID 3 | Text: '$'
+Vector (first 5 dimensions): [-0.09271404892206192, -0.3053320050239563, 0.21120381355285645, -0.04194933921098709, -0.07383070141077042]... (length 768)
+
+Token ID 4 | Text: '%'
+Vector (first 5 dimensions): [-0.050637729465961456, -0.111090287566185, 0.10579480230808258, -0.10009561479091644, 0.09852350503206253]... (length 768)
+
+
+-----------------------------------------------------------------------------------------------------------
+
+https://sararavi14.medium.com/gpt-2-architecture-demystified-a-step-by-step-breakdown-74b1c5c80d17
+Step-by-Step Conversion Process
+	Tokenization: Split text into sub-word tokens using the model's specific tokenizer.
+	Forward Pass: Run tokens through the transformer neural network layers.
+	Pooling: Combine token vectors into a single vector using mean pooling or max pooling.
+	Normalization: Normalize the final vector length to improve similarity search speed.
+	
+The open source library called Sentence Transformers allows you to create a state of art embeddings from images, test for free. 	
+--------------------------------------------------------------------------------------------------
+bi-encoders and cross-encoders are 2 machine learning methods used for text comparision. 
+
+Bi-encoders: Encode the query and document independently. They compare vectors using math like cosine similarity. Documents can be pre-computed and saved for fast lookups. Extremely Fast, They search millions of items in milliseconds. They are great for the first step of looking for data (recall). Less precise. They match general topics, but they can miss deep context or exact intent.
+
+Cross-encoders: Read the query and document side-by-side at the same time. Every word in the query interacts with every word in the document. They output a direct score of how well the text matches. Slow and heavy. They run a full model pass for every single pair. They cannot search a whole database from scratch.  Very accurate. They catch tiny nuances and confirm if a text answers a question. basically in cross encoders, both query and result document joined together using [SEP] and then processed together, self attention obtained for each token of combined sentence, this achieves greater similarity between both query and results. 
+
+bi-encoders - embedding models are bi-encoders, means they embedd query and documents separately, leading to less precision and missing contextual nuances. 
+
+Cross-encoders - Reranker models are cross-encoders, here query and documents gets embedded together, thus using self attention the more meaningful results gets retrieved. 
+
+Most modern search engines and RAG tools use a two-step mix:
+Retrieve: Use a bi-encoder to quickly pull the top 100 candidate documents from millions.
+Rerank: Use a cross-encoder to closely read and re-order those 100 items down to the top 10 best results
+--------------------------------------------------------------------------------------------------
+
+Reranking models - cross encoders - 
+
+Rerankers in search - Rerankers are models that assign relevance scores to a query and retrieved documents. As the name suggests, they refine the ranking of documents initially retrieved using embedding-based methods like semantic search. By scoring documents based on relevance, rerankers improve retrieval accuracy by selecting the most relevant subset of the initially retrieved documents.
+  Modern rerankers are transformer-based models referred to as cross-encoders. These models jointly encode the query and each document together, allowing 
+them to capture deeper relationships and context. Cross-encoders apply self-attention, a mechanism in transformer models that weighs the importance of different words in an input relative to each other. By processing the combined query-document input, self-attention enables the model to focus on the most relevant words in context. As a result, rerankers better grasp the search query's intent in relation to the document's content. They also navigate subtle nuances and ambiguities that can significantly affect the relevance and accuracy of retrieval results.
+	Rerankers are computationally expensive. Unlike embedding models that precompute and store embeddings for efficient comparison, rerankers 
+process each query-document pair through the reranking model at query time. Cross-encoding every query-document pair grows linearly with the number of candidates, and the quadratic nature of self-attention in transformers further contributes to the computational burden. This makes them slower and more resource-intensive, hence not practical when dealing with a large number of documents
+	Two-stage retrieval - 
+Rerankers work best as a second-stage ranking retrieval step. The initial heavy lifting is done by fast and efficient embedding-based vector search, which retrieves a set of documents from an extensive knowledge base but may lack the high precision required in some use cases. Rerankers then refine a set of candidates, providing the most relevant documents to improve the retrieval accuracy.
+
+--------------------------------------------------------------------------------------------------
+
+Sparse Modeling - sparse meaning - small in quantity/amount. 
+
+Natural Language Processing (NLP): Sparse word vectors or embeddings can efficiently represent large vocabularies by focusing only on relevant words.
+Image Processing: Sparse coding techniques help in edge detection and compressing high-dimensional image data.
+Speech Recognition: Sparse representations are useful for identifying key sound patterns in audio signals.
+Signal Processing: Sparse coding is used for efficient data compression and noise removal.
+
+Advantages of Sparse Representations
+Computational Efficiency: Sparse models have fewer active parameters or neurons, which significantly reduces computational overhead.
+Improved Generalization: By focusing on the most relevant features, sparse models are less prone to overfitting.
+Interpretability: Sparse representations are easier to interpret since only a few features are active at a time, making it clearer which features are important for predictions.
+Memory Efficiency: Sparse models require less memory, which is crucial for deploying models on resource-constrained devices.
+
+Challenges of Sparse Representation
+Training Complexity: Enforcing sparsity can make training more difficult, as additional constraints must be managed.
+Optimization: Sparse models can suffer from convergence issues, as the optimization landscape may become more complex with sparsity constraints.
+Hardware Compatibility: Not all hardware architectures are optimized for sparse operations, limiting the practical benefits of sparsity in certain cases.
+
+--------------------------------------------------------------------------------------------------
+
+Multi Models - Multimodal AI is a type of artificial intelligence that can process, understand, and combine different types of data—such as text, images, audio, video, and numbers—at the same time.  It converts each data type into a common mathematical language.  It connects the dots between what it sees, hears, and reads to generate a smart response. 
+Common Uses
+	Virtual assistants: They listen to your voice, look at your screen, and respond out loud.
+	Healthcare: Doctors combine patient text records, genomic profiles, and medical imaging like X-rays for better diagnosis.
+	Content creation: Tools that turn a text prompt into an image, or animate a sketch based on spoken notes
+	
+How they work- 
+Specialized encoders - process each raw data type independently, while contrastive training aligns matching concepts—such as a picture of a dog, the spoken sound of a bark, and the word "dog"—so they land close together mathematically.
+they have separate Modality Encoders - Text encoder, Image encoder and Audio encoder. 
+Shared Vector space and Alignment - 
+	Contrastive learning  -
+	Unified projection - 
+	Cross-model retrieval - 
+
+--------------------------------------------------------------------------------------------------
+
+Dense models - vectors - embeddings - 
+
+Lexical search is a traditional information retrieval method that finds documents by matching exact words, phrases, or tokens from a user query against an index of stored text
+Dense and sparse vectors are two primary ways to represent data numerically in machine learning and search systems. Dense vectors have non-zero values in almost every dimension to capture deep semantic meaning. Sparse vectors contain mostly zeros with only a few non-zero entries to match exact keywords.
+Core Differences
+	Dense Vectors (Embeddings):
+		Compact size with fixed dimensions (e.g., 384 to 1536 floats).
+		Every number holds a weight representing a hidden concept.
+		Understands context and synonyms (knows "car" relates to "automobile").
+		Powers semantic search and AI models.
+	Sparse Vectors (Lexical):
+		Huge size with tens of thousands of dimensions (one per vocabulary word).
+		Mostly filled with zeros, storing only active word weights.
+		Matches exact terms, product codes, or rare names.
+		Powers classical keyword search like BM25/TF-IDF.
+
+--------------------------------------------------------------------------------------------------
+
+Distance metrics are mathematical formulas used to measure how far apart two data points, vectors, or objects are. They act as the core foundation for machine learning algorithms like k-Nearest Neighbors (k-NN), clustering, and semantic vector search to determine data similarity.Common Continuous Distance Metrics
+	Euclidean Distance: Measures the straight-line ("as the crow flies") distance between two points using the Pythagorean theorem. Best for continuous, low-dimensional data.
+	Manhattan Distance: Measures distance by summing the absolute coordinate differences, similar to driving a car on a city grid block (taxicab distance). It handles outliers better than Euclidean.
+	Minkowski Distance: A generalized mathematical formula that bridges Euclidean (p=2) and Manhattan (p=1) distances by varying the parameter p.
+	Chebyshev Distance: Measures the maximum absolute difference along any single coordinate dimension (chessboard distance).
+	
+	Categorical and Specialized Metrics
+		Cosine Distance/Similarity: Measures the angle between two vectors to evaluate orientation rather than magnitude. It is widely used in text and natural language processing (NLP).
+		Hamming Distance: Counts the number of positions where corresponding elements or bits differ in fixed-length sequences.
+		Jaccard Distance: Evaluates dissimilarity by comparing the overlap (intersection versus union) of sample sets
+		
+Euclidean distance vs cosine distance - 
+
+Cosine similarity measures the angle between two vectors, ignoring their length (magnitude). Euclidean distance measures the straight-line distance between two points in space, factoring in both direction and length. Use cosine similarity for text and word embeddings, and Euclidean distance for physical space, location, or magnitude-sensitive data.
+Core Differences
+
+Feature					Cosine Similarity								Euclidean Distance/Dot Product
+Focus					Direction / Orientation							Absolute distance / Magnitude
+Range					-1 to 1 (higher means more similar)				0 to ∞ (lower means more similar)
+Magnitude Sensitivity	Ignores differences in vector length			Highly sensitive to vector length
+High Dimensions			More robust and reliable						Suffers from the curse of dimensionality
+
+When to Use Cosine Similarity
+	Text & Documents: Comparing word counts or TF-IDF vectors where a long document and a short document cover the same topics using different total word counts.
+	High-Dimensional Embeddings: Working with AI text embeddings (like OpenAI or Hugging Face models) where semantic orientation matters more than raw vector length.
+	Recommendation Systems: Matching user preferences when users rate items on different scales or frequencies.
+	
+	similarity -cos(theta)=		 A * B 
+								--------
+								|A|*|B|
+	Formula Parts	
+	A ⋅ B: The dot product of vector A and vector B (multiply matching parts and add them up).
+	|A| |B|: The magnitude (length) of each vector.
+	Score Meanings
+		1: Vectors point in the exact same direction (fully similar).
+		0: Vectors are at a 90-degree angle (unrelated).
+		-1: Vectors point in opposite directions (fully different)
+	
+	A = [2,3] B=[4,6]
+	dot product - 2*4 + 3*6 = 26
+	|A| = magnitude of A = sqrt(2*2 + 3*3) = sqrt(13)
+	|B| = magnitude of B = sqrt(4*4 + 6*6) = sqrt(52)
+	|A|*|B| = sqrt(13) * sqrt(52) = sqrt(576) = 26
+	cosine similarity = 26/26 = 1. means both vectors are in perfectly aligned direction. 
+		
+When to Use Euclidean Distance/ Dot product
+	Spatial & Geographic Data: Finding physical distances, GPS coordinates, or map locations.
+	Image Processing: Comparing pixel values or feature profiles where absolute pixel intensity or color levels matter.
+	Uniform Scale Data: Situations where your data variables are already normalized or tightly controlled for scale, making magnitude a valid indicator of difference
+
+--------------------------------------------------------------------------------------------------
+What is an AI embedding, and how does it represent semantic meaning?
+An AI embedding is a list of numbers (a vector) that represents the meaning of text, images, or audio. 
+It maps data into a mathematical space where items with similar meanings sit close to each other. This lets computers compare concepts by their definitions rather than exact word matches
+How meaning is represented - 
+	Vector embedding
+	Spatial prosimity
+	Mathematical distance. 
+where it is used - 
+	Semantic search	
+	RAG systems
+	Recommendation, classification examples. 
+--------------------------------------------------------------------------------------------------
+How does dimensionality affect the quality, memory footprint, and cost of an embedding model -
+Higher vector dimensions increase semantic quality and nuance capture, but scale up memory footprint and computational infrastructure costs linearly or quadratically.
+Modern approaches like Matryoshka Representation Learning (MRL) mitigate these infrastructure penalties by allowing safe truncation of dimensions.
+
+Quality
+	High Dimensions (e.g., 1536–3072): Better at capturing complex semantic relationships, domain-specific subtext, and fine-grained nuances. Beyond a certain point, quality saturates or risks overfitting.
+	Low Dimensions (e.g., 128–512): Faster computation, but risks losing subtle context or granular separation for complex retrieval tasks.
+	
+Memory Footprint
+	Storage Size: Storage scales directly with the number of dimensions D and data type precision (4 bytes for float32, 2 bytes for float16, or 1 byte for int8/scalar quantization).
+	RAM/Index Load: Vector databases require significantly more RAM and disk space to index larger vectors, slowing down index build times and limiting total cache capacity.
+
+Cost
+	API/Generation Cost: Generating higher-dimensional vectors generally incurs higher compute overhead at inference, which providers price into API token costs or local GPU/CPU utilization.
+	Infrastructure Cost: Higher dimensions directly inflate vector database sizing requirements, demanding more expensive cluster tiers with larger RAM allocations for similarity search (KNN/ANN)
+	
+--------------------------------------------------------------------------------------------------
+
+Search algorithums, ANN - K-NN, HNSW and IVF. 
+
+
+
+K-NN - K -O(N) nearest neighbours - this exactly find out K nearest neighbours,  say for example if i need to search 3 nearest neighbours, then i need to search entire 'n' data points and find out 3 data points which has least distance form our target. here i need to scan all training data points, say if its 10 millions then 10 millions checks needs to be done. so the perfromance notation for K-NN is O(N). so as training data point increases the time required to identify will also increase in same manner. 
+
+To overcome this ANN came into picture. 
+
+ANN -O(logN) Aproximate nearest neighbour - 
+	Here we split training data point landscape into multiple regions, for the point for which we need to identify the nearest neighbours, we check which region it belongs to and find out nearest neighbout form that region. why this is approximate is that some time it can happen that nearest neighbout is just across the boundary but into other region, but as we look only into current region true nearest will not be picked up and relatively longer data point of that region will be picked up. as here we do not scan through all of the data points but systematically choose the possible region using a graph data structure the performance is Olog(N). 
+https://www.youtube.com/watch?v=DRbjpuqOsjk
+
+ANN vs KNN - Speed vs perfection, ANN uses pre processoed data structure to skip scanner through all data points, High search speed. 
+
+ANN algorithums differns how we split the data point landscape, or how we create a graph to reach to the reagion where possible data point can be present.
+
+Common ANN algorithums - HNSW, IVF, LSH, Annoy
+HNSW - Hierarchical Navigational Small World 
+	is a top-performing graph-based algorithm used for fast approximate nearest neighbor (ANN) search in high-dimensional vector data. It powers vector similarity searches in modern AI applications, semantic search engines, and recommendation system.
+	It perfroms based on multi layer structure. 
+	Multi layer structure : It organizes data points into layered graphs. The top layers are sparse with long-range links for fast coarse navigation, while the bottom layer contains every data point with short-range links for high precision.
+	Greedy Routing: Search queries start at a top-layer entry point and greedily hop to the neighbor closest to the query vector, dropping down layers progressively until reaching the finest base layer
+	Logarithmic Scaling: It transforms slow linear scans (O(N) complexity) into efficient logarithmic searches (O(log N)
+	
+
+IVF - Inversion File - this is also a way to index a vector database. 
+IVF (Inverted File) is an Approximate Nearest Neighbor (ANN) indexing algorithm used in vector databases to quickly find data points similar to a query. It groups vectors into clusters using centroids. When a search happens, it scans only the closest clusters instead of checking every vector.
+nlist - no of clusters
+nprobe - no of clusters to search for. 
+
+LSH - Locality sensitive hashing - 
+Locality-Sensitive Hashing (LSH) is a probabilistic algorithm used for Approximate Nearest Neighbor (ANN) search. Unlike traditional cryptographic hashes that minimize collisions, LSH maximizes hash collisions so that similar high-dimensional vectors land in the same buckets with high probability
+
+Annoy - Annoy (Approximate Nearest Neighbors Oh Yeah) is a C++ library with Python bindings created by Erik Bernhardsson at Spotify to search for points in high-dimensional spaces that are close to a query point. It is widely used for recommendation systems and music discovery
+
+--------------------------------------------------------------------------------------------------
+
+
+
+
+
+

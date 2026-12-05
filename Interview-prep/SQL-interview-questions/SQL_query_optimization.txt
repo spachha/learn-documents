@@ -1,0 +1,38 @@
+##Database Structure and Maintenance
+Implement Indexing Strategically: Indexes act as shortcuts to data, but excessive or unused indexes can slow down write (INSERT, UPDATE, DELETE) operations. Create indexes on columns frequently used in WHERE, JOIN, or ORDER BY clauses.
+
+Analyze Query Execution Plans: Use the database's built-in tools (EXPLAIN in PostgreSQL/MySQL) to view how a query is executed. This helps identify performance bottlenecks, such as full table scans or inefficient joins.
+
+Maintain Accurate Database Statistics: The query optimizer relies on statistics about data distribution to make informed decisions about the best execution plan. Ensure these statistics are updated regularly.
+
+Partition Large Tables: For very large tables, partitioning can divide the data into smaller, manageable physical sections. Queries can then scan only relevant partitions, significantly reducing I/O operations.
+
+Consider Denormalization Selectively: While normalization reduces data redundancy, read-heavy analytical workloads might benefit from selective denormalization to reduce the need for expensive joins. 
+
+
+
+##Query Writing Best Practices
+Select Only Necessary Columns: Avoid SELECT * and explicitly list the columns you need. This reduces the amount of data retrieved, lowering memory usage and network transfer time.
+
+Use WHERE Clauses for Early Filtering: Apply filters as early as possible in the query execution process using the WHERE clause. This reduces the number of rows that subsequent operations (like joins or aggregations) must process.
+
+Prefer EXISTS over IN for Subqueries: When checking for the existence of records in a subquery, EXISTS is often more efficient than IN because it stops scanning as soon as it finds the first match.
+
+Avoid Functions on Indexed Columns: Applying functions (e.g., YEAR(), LOWER()) or calculations to columns in a WHERE clause can prevent the database from using indexes efficiently, forcing a full table scan. Instead, apply transformations to the values you are filtering against.
+
+Index columns used often in WHERE, JOIN, or ORDER BY clauses.
+
+Avoid too many indexes—they slow down INSERT, UPDATE, and DELETE.
+
+Check and monitor index usage regularly to keep queries fast.
+
+
+##Optimize Joins:
+Ensure the columns used in JOIN conditions are indexed.
+Filter data in individual tables before joining them.
+Use INNER JOIN when you only need matching records, as it generally performs better than OUTER JOIN if the latter is not strictly necessary.
+Use UNION ALL Instead of UNION (If Possible): UNION removes duplicate rows, which adds sorting overhead. Use UNION ALL if duplicates are acceptable or do not exist in your result set.
+Limit Results with LIMIT: When exploring data or serving paginated results, use the LIMIT clause to fetch only the required number of rows.
+Avoid Leading Wildcards in LIKE: A LIKE pattern starting with a wildcard (%keyword) generally prevents index usage, causing a full table scan. Instead, use patterns like keyword% to allow index utilization.
+Use Common Table Expressions (CTEs): For complex queries, use CTEs to break down the logic into smaller, more readable, and manageable parts. This improves readability and can sometimes aid the optimizer. 
+

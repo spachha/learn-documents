@@ -1,0 +1,136 @@
+SDK vs plain HTTP Request Response 
+
+Feature						Using the Anthropic SDK (anthropic)						Without the SDK (requests / httpx)
+Setup Overhead				Minimal. Type-safe classes handle structures.			High. Must build raw JSON payloads and track headers.
+Streaming Responses			Built-in wrapper (client.messages.stream(...)).			Complex. Requires manual Server-Sent Events (SSE) parsing.
+Authentication				Automatic via environment variables.					Manual. Must inject header keys exactly right.
+Error Handling				Native exceptions (e.g., RateLimitError).				Raw HTTP status codes (429, 500) must be parsed.
+Type Hints / Autocomplete	Fully supported in IDEs like VS Code and PyCharm.		None. Everything is handled via generic Python dictionaries.
+
+
+how to secure the api keys
+
+- No direct access by cleint
+- Do not save the key on bowser side, in scripts, in js code or on the web pages
+- Route all requests to a proxy backend service, which will include the authentication mechanusum on request for connecting it to LLM
+- for lower env, use env variables for storing or injecting api keys in code
+- in PROD use more sophisticated secrete managers like Hashicorp Vault, Google secrete manager, AWS secrete manager
+- create separate key for each environment
+- restrict particular model access to each project, this can not be doen at key level, but it needs to be done at project level. 
+- restrict use of keys by whitelisting requirement for ip's if static ip's can be possible. 
+
+
+	Traditional AI 													Generative AI
+	
+	analytical and reactive, Encoder type							creative and proactive, Decoder type. 
+	Analyzes data, classifies information, 							Goes a step further to create entirely new content like text, images, or code
+	and makes predictions	
+	processes structured data for classification or forecasting		Learns complex patterns from massive multimodal datasets
+	Outputs are rigid and strictly rule-bound or algorithm based;	Outputs vary widely and adapt to open-ended prompts, data driver, neural networks.
+	Spam filters, fraud detection, and product recommendations.		ChatGPT and image creators
+	The use of labeled datasets in adequate amounts allows for 		Generative Adversarial Networks (GANs), Variational Autoencoders (VAEs), and 
+																		Transformer-based models like GPT and DALL·E are the foundation of generative artificial intelligence.	
+	traditional AI to learn and recognize patterns, making it 
+	perfectly suitable for applications where high precision 
+	and transparency is needed.
+	Uses decision trees, logistic regression, or shallow neural 
+	networks and are task-specific
+	
+Choose Traditional AI For:High-stakes tasks requiring high accuracy and transparency (like financial fraud detection or medical diagnosis).Structured data classification, sorting, and specific predictive analytics.
+Lower computational budgets and faster deployment needs.Choose Generative AI For:Drafting content, summarizing long documents, writing code, or generating synthetic media.Brainstorming or acting as a creative assistant.Exploring open-ended queries through conversational interfaces.
+				
+
+=================================================================================================================
+
+LLM hallucination - LLM hallucination is when a large language model generates false, fabricated, or nonsensical information while sounding completely confident and authoritative
+
+Why Hallucinations Happen
+	Next-token prediction: Models predict the most statistically likely next word rather than retrieving verified facts.
+	Missing knowledge: If a topic is underrepresented in the training data, the model fills gaps with plausible guesses.
+	No internal fact-checking: LLMs lack a built-in mechanism to verify truth against external reality.
+	Flawed training data: Inaccuracies, biases, or unverified opinions on the open web are internalized as facts
+	
+Impact of Hallucinations on LLMs
+	The consequences of LLM hallucinations can be serious, especially in high-stakes applications like healthcare, law, or scientific research:
+
+	-Misinformation: Hallucinations can spread false information, leading to incorrect decisions or beliefs.
+	-Trust Erosion: If users frequently encounter hallucinated information, their trust in LLM systems may diminish, especially in critical areas where accuracy is important.
+	-Legal and Ethical Risks: In fields like law and healthcare, hallucinations could lead to significant legal or ethical complications if the model generates harmful or inaccurate advice.
+	-Operational Challenges: Businesses relying on LLMs for customer support, content generation, or decision-making may face operational inefficiencies or reputational damage due to inaccurate outputs.
+
+How to Avoid LLM Hallucinations?
+	While it’s difficult to completely eliminate hallucinations, several strategies can help reduce their occurrence:
+
+	-Improved Training Data: Curating high-quality, accurate, and representative datasets is key. The more relevant and factually sound the data, the less likely the model is to generate hallucinated content.
+	-Specializing through Model Fine-tuning: We can decrease the frequency of incorrect responses in fields which require absolute accuracy through fine-tuning LLMs with data from specific domains where information has been fact-checked.
+	-Real-time Fact-Checking: The integration of real-time fact-checking systems or connection of verified databases with the model can help in producing output that is based on actual events. For instance, using an LLM in combination with a knowledge graph or an API that offers the latest information can assist in the prevention of hallucinations.
+	-Human-in-the-loop: A critical evaluation of the model’s output by experts can substantially reduce the chances of hallucinations in important use cases.
+	-Prompt Engineering: Developing prompts that are detailed and precise can help the model generate responses that are precise and relevant to the given context.
+
+Challenges in Reducing Hallucinations
+	Despite the best efforts to reduce hallucinations, several challenges remain:
+
+	-Complexity of Language: Human language is inherently complex and often ambiguous. Even with improved models and data, LLMs may struggle with nuances, slang, or context that lead to hallucinations.
+	-Computational Limits: LLMs are already resource-intensive. Implementing real-time fact-checking or integrating external databases might be computationally expensive, especially at scale.
+	-Bias and Ethics: Even with good intentions, the data used to train LLMs can still introduce biases. Addressing hallucinations without exacerbating bias or ethical concerns is a delicate balancing act.
+	-Scalability: In large-scale applications, manually checking outputs or integrating external systems for real-time accuracy could be hard to scale.
+
+=================================================================================================================
+
+LLM - knowledge cutoff - 
+	An LLM knowledge cutoff is the final point in time when a large language model collected data for its pre-training set.
+	What a Knowledge Cutoff Means
+		Frozen baseline: Models do not automatically learn new facts after training finishes.
+		Missing recent data: Events, prices, or research after this date remain invisible unless the model uses external tools.
+		Effective vs. reported limits: Research shows models often harbor older data fragments, creating an “effective cutoff” that differs from the advertised date. Most users on LocalLLaMA agree that asking open-source models about their precise cutoff can trigger hallucination
+
+Major LLM Knowledge Cutoffs
+	GPT-5.6 Family (Sol, Terra, Luna): February 16, 2026
+	Claude Opus 5: May 2026
+	Claude Fable 5 / Opus 4.8: January 2026
+	Gemini 3.6 Flash: March 2026 (supports real-time search with no fixed cutoff)
+	GPT-5.5: December 2025
+	Grok 4.5: February 1, 2026
+	MiniMax M3: January 2026
+	Kimi K2.6: April 2025
+	GPT-4o (Default/Free): October 2023
+	DeepSeek-V3: October 2023
+	DeepSeek-R1: July 2023
+
+=================================================================================================================
+
+LLM Context Degradation - 
+
+LLM context degradation, also known as context rot or the "lost-in-the-middle" phenomenon, is the decline in a model's accuracy and response quality as its input text window fills with more tokens.
+
+What Causes Context Degradation?
+	Attention dilution: “The model's attention mechanism naturally focuses on the beginning and end of the input, which means adding more documents or context actually makes your system less accurate by pushing critical information into these low-attention middle positions.”	
+	Content rot: The buildup of stale, wrong, or repeated information, such as failed tool calls or outdated instructions, across a long session.
+	Quadratic scaling costs: The computational overhead of attention mechanisms scales quadratically (O(n²)) with sequence length, making massive contexts slow and resource-heavy.
+	
+How to Prevent It
+	Prune and summarize: Clear out old messages or summarize conversation history regularly rather than keeping all raw text.
+	Chunk documents: Break down very long 100-page inputs into smaller parts instead of sending everything at once.
+	Monitor token limits: Aim to stay safely below the absolute maximum token ceiling of the model (around 80% to 85% capacity) to keep response times fast and stable
+
+
+=================================================================================================================
+Sentinel Token - 
+
+Artificial Intelligence and NLPIn natural language processing, text-to-text models use sentinel tokens to hide and reconstruct parts of a sentence during training. 
+As explained by T5: Text-to-Text Transformers, the system “replaces all consecutive spans of selected tokens with a single ‘sentinel’ token.”These special markers tell the model where a missing text chunk begins and ends.The model then learns to generate the correct hidden words.
+
+It is a common point of confusion: if the decoder only sees the target sequence (e.g., <extra_id_0> brown <extra_id_1> over the lazy), how does it know what context surrounded those missing spans?
+The short answer is: the decoder does not work in isolation. It has full access to the original context because it uses Cross-Attention to look back at the Encoder's hidden states.
+Here is exactly how the architecture allows the decoder to generate only the missing spans despite not having the full text in its own sequence:
+	1. The Separation of Labor (Encoder vs. Decoder)
+		In an encoder-decoder model like T5, the full context is not lost; it is just processed in a different place:
+		The Encoder gets the full corrupted text (e.g., "The quick <extra_id_0> fox jumps <extra_id_1> dog"). Because the encoder uses bidirectional attention, every single token—including the sentinel tokens—can see every other token. The encoder creates a rich, contextual map of the entire sentence, including where the holes are and what words border them.The Decoder gets the target text (e.g., <extra_id_0> brown <extra_id_1> over the lazy). Its job is strictly generation, operating left-to-right (causally).
+	
+	2. The Bridge: Cross-Attention
+		Every layer of the transformer decoder contains a Cross-Attention mechanism. When the decoder is asked to predict the next token after <extra_id_0>, it fires a query vector to the encoder's outputs. It specifically targets the encoder's representation of <extra_id_0> and the words immediately surrounding it (like "quick" and "fox").Because the encoder's version of <extra_id_0> contains the mathematical representation of "I am a missing gap positioned between 'quick' and 'fox'", the decoder instantly knows the exact semantic and syntactic slot it needs to fill.
+		
+	3. Delimiting with Unique IDs
+		The decoder knows exactly when to stop filling one gap and move to the next because of the unique sentinel IDs.When the decoder completes the first span, the ground-truth training target forces it to predict the next sentinel token (<extra_id_1>). The moment the decoder generates <extra_id_1>, its cross-attention shifts focus in the encoder to the surroundings of the <extra_id_1> token (between "jumps" and "dog").
+		
+	Summary: A Mathematical Game of "Taboo"Think of the encoder as a partner holding the full text, pointing to a blank space, and describing the shape of the missing puzzle piece via cross-attention. The decoder never needs the full text in its own input sequence because it is constantly looking at the encoder's notes to see what fits. This makes training incredibly efficient: the decoder only spends compute generating the 15% of the text that is missing, rather than wasting time rewriting the 85% it already knows.

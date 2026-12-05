@@ -1,0 +1,447 @@
+-difference between waiting and blocking
+Waiting and blocking both pause thread execution,
+but differ in cause and intent: blocked threads are involuntarily waiting to acquire a lock/monitor held by another thread, whereas waiting threads intentionally wait for a specific signal or condition from another thread. 
+Blocking is contention-based, while waiting is coordination-based. 
+
+- Thread lifecycle
+The thread life cycle in Java consists of six distinct states that a thread can be in from its creation until its termination. 
+These states are defined within the java.lang.Thread.State enum. 
+New - Runnable - Running - Blocked/Waiting - Terminated
+
+-does volatile variables prevent race condition, what is race condition, what is remedy for it. automic variable
+race condition - 
+A race condition in multithreading in Java occurs when multiple threads concurrently access and modify shared mutable data, and the final outcome depends on the unpredictable order or timing in which the threads execute their operations. 
+This leads to data inconsistency, corruption, and unpredictable program behavior, as the threads "race" each other to access and change the data. 
+
+volatile is for visibility, updates in main memory, but it does not prevent automicity. for automic operation use AutomicIntger or other automic classes, use Synchrnized or use Lock mechanisum. AutomicInteger internally uses volatile and hardware-supported Compare-and-Swap (CAS) operations so it work on main memory. so it prevent visibility and race condition both.
+- thread creation activity requires
+	Operating System Intervention: Each new Java thread generally maps to a native OS (kernel-level) thread, which requires system calls
+	Memory Allocation: A large block of memory, typically 1MB per thread (though this is platform/JVM dependent and can be configured with the -Xss VM parameter), must be allocated for the thread's stack and other internal data structures
+	Initialization: The Java Virtual Machine (JVM) and the OS must initialize thread-specific resources and descriptors, and add the new thread to the scheduler's data structures.
+	Time Consumption: The entire process can take hundreds of microseconds to a millisecond
+	Thread destruction - Resource Deallocation: The OS and JVM must reclaim the memory and system resources associated with the thread
+	Garbage Collection Pressure: While the thread object itself is garbage collected, the frequent allocation and deallocation of large memory blocks for stacks can put pressure on the garbage collector
+-thread pools
+	newFixedThreadPool(int nThreads) - A pool with a fixed number of threads
+	newCachedThreadPool() - No upper limit, A pool that creates new threads as needed but reuses previously constructed threads
+	newSingleThreadExecutor() - A  pool with a single thread for executing tasks
+	newScheduledThreadPool(int corepoolsize) - A pool that supports scheduling tasks with a fixed rate or delay
+	
+-In a Java thread pool, threads remain active when there is no work by entering a waiting state, not by busy-looping. This is achieved through the use of a BlockingQueue and the corePoolSize parameter of the ThreadPoolExecutor. the threads don't die because they are programmed to wait for more work on a blocking queue within a persistent loop, and the thread pool configuration ensures a minimum number of threads are always maintained for readiness
+	
+-- Blobking queue - ArrayBlockingQueue, LinkedBlockingQueue, PriorityBlockingQueue and SynchronousQueue
+ArrayBlockingQueue: A bounded blocking queue backed by an array.
+LinkedBlockingQueue: A blocking queue backed by a linked node structure, with optional capacity limits.
+SynchronousQueue: A queue that does not hold any elements; tasks must be transferred directly between threads.
+PriorityBlockingQueue: A queue that orders elements based on their priority.
+	
+-- exceptions in threads
+	handled using a try-catch block inside the run() method of the Runnable or Callable interface
+	implement an UncaughtExceptionHandler for handling uncaught exceptions. This handler can be set for a thread to handle any exception that is not caught within the thread
+	thread.setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+		  public void uncaughtException(Thread t, Throwable e) {
+			  // Handle exception
+		  }
+	  });	
+	
+	
+-- Types of thread
+	Deamon - low-priority threads, runs in the background, automatically terminated when the JVM shuts down and performs tasks such as garbage collection or other housekeeping operations. setDaemon(true) method before starting the thread
+		Thread thread = new Thread(() -> { /* Task */ });
+	    thread.setDaemon(true);
+	    thread.start();
+	
+	User thread - The main thread is always a user thread. Has an independent lifecycle, controlled by the application or its own execution. high priority for core tasks.Executes the main application logic and critical tasks. JVM waits for all user threads to finish before exiting
+
+	Java ExecutorService creates and manages a pool of standard platform threads(OS threads) by default, also known as user or non-daemon threads. 
+
+-- calculate number of threads
+int cores = Runtime.getRuntime().availableProcessors();	
+cpu bound operation - no of threads ~= no of cores - lot many threads involves unrequired context switching. for 4 cores - 4-8 threads is good. 
+IO bound operation - no of threads ~= no of cores * (1 + wait time / compute time) - as waiting time is more than compute.. for 4 core ~ 30-50 thread is good.
+	
+-- Callable vs Runnable
+Callable - Return a result(Future<T>). Throw checked exceptions. Be submitted to an ExecutorService
+public Future<T> call() throws exception{
+	return new FutureTask<T>();
+}
+
+runnable - 
+public void run()
+
+callable -
+public Future<T> call() throws Exception
+
+
+***java.util.concurrent package details
+
+-- Future<T> - interface
+	V get() throws InterruptedException, ExecutionException - blocking, Waits if necessary for the computation to complete, and then retrieves its result.
+		CancellationException - if the computation was cancelled
+		ExecutionException - if the computation threw an exception
+		InterruptedException - if the current thread was interrupted while waiting
+	get(long timeout, TimeUnit unit)- Waits if necessary for at most the given time for the computation to complete, and then retrieves its result, if available.
+		CancellationException - if the computation was cancelled
+		ExecutionException - if the computation threw an exception
+		InterruptedException - if the current thread was interrupted while waiting
+		TimeoutException - if the wait timed out
+	cancel(boolean mayInterruptIfRunning) - Attempts to cancel execution of this task, true if the thread executing this task should be interrupted; otherwise, in-progress tasks are allowed to complete
+	isDone() - Returns true if this task completed.
+	isCancelled() - Returns true if this task was cancelled before it completed normally.
+
+-- Future<T> - interface	
+	FutureTask<T>
+		A FutureTask - implements runnable, Future<V>, RunnableFuture<V> - can be used to wrap a Callable or Runnable object. Because FutureTask implements Runnable, a FutureTask can be submitted to an Executor for execution.
+		FutureTask(Callable<V> callable)	- Creates a FutureTask that will, upon running, execute the given Callable.
+		FutureTask(Runnable runnable, V result)	- Creates a FutureTask that will, upon running, execute the given Runnable, and arrange that get will return the given pre confihured result provided in method call itself. on successful completion. if a dynamic thread calculated result needs to be returned then use Callable instead of Runnable. 
+	CompletableFuture - if a series of task needs to be completed in aync way or in a separate thread without blocking main thread. a completable future is helpful, it can trigger multiple aync tasks in different threads and also can process dependant tasks 1 after another in sequence without blocking main thread for Future.get(). 
+		CompletableFuture.supplyAsync(() -> getOrder)
+		.thenApply(order -> enrichOrder(order))
+		.thenApply(order -> dispatchOrder(order))
+		.thenAccpet(order -> sendEmail(order))
+	for CompletableFuture if ExecutorService/threadpool not supplied then internally uses ForkJoinPool.commonPool is used. 
+		thenAccept(Consumer) - does not return any value
+		thenApply(Function) - does return some value
+		thenRun(Runnable) - does not return any value, accpets Runnable task.
+	CountedCompleter
+	ForkJoinTask
+	RecursiveAction
+	RecursiveTask
+	SwingWorker
+
+	
+Class hierarchy for Execution workforce
+
+* interface
+- class
+
+
+runnable - 
+void run()
+
+callable - FunctionalInterface
+V call() throws Exception
+
+*Executor - The root of the hierarchy, defining a single method, void execute(Runnable command). It decouples task submission from the mechanism of thread management.
+	*ExecutorService - Extends Executor and adds methods for managing the lifecycle of the executor (e.g., shutdown(), shutdownNow(), awaitTermination()) and submitting tasks that return a Future (e.g., submit(Callable task), invokeAll(...)).
+		*ScheduledExecutorService -  Extends ExecutorService and provides methods for scheduling tasks to run after a specific delay or periodically (e.g., schedule(...), scheduleAtFixedRate(...)).
+		-AbstractExecutorService -  Provides a base implementation for most of the ExecutorService methods, simplifying the creation of custom executors.
+			-ForkJoinPool - A specialized ExecutorService implementation designed for computation-intensive parallel processing, typically used with ForkJoinTask and employing a work-stealing algorithm.
+			-ThreadPoolExecutor - A concrete, highly configurable implementation extending AbstractExecutorService. It manages a pool of worker threads and uses a BlockingQueue to hold tasks.
+				-ScheduledThreadPoolExecutor (also implements ScheduledExecutorService) - Extends ThreadPoolExecutor and implements the ScheduledExecutorService interface, allowing for scheduled and periodic task execution.
+
+- Executors (Utility Class): Provides static factory methods to conveniently create preconfigured instances of the common executor types, such as newFixedThreadPool(), newCachedThreadPool(), newSingleThreadExecutor(), and newScheduledThreadPool().
+		
+ExecutorService extends Executor.
+ScheduledExecutorService extends ExecutorService.
+AbstractExecutorService implements ExecutorService.
+ThreadPoolExecutor extends AbstractExecutorService.
+ScheduledThreadPoolExecutor extends ThreadPoolExecutor and implements ScheduledExecutorService.
+ForkJoinPool extends AbstractExecutorService. 
+
+Class hierarchy for Tasks
+
+*Delayed - A mix-in style interface for marking objects that should be acted upon after a given delay
+*Future - 
+	*RunnableFuture - extends both runnable and Future<V> - A Future that is Runnable. Successful execution of the run method causes completion of the Future and allows access to its results.
+		-FutureTask - A cancellable asynchronous computation. This class provides a base implementation of Future, with methods to start and cancel a computation, query to see if the computation is complete, and retrieve the result of the computation
+	*ScheduledFuture - A delayed result-bearing action that can be cancelled. Usually a scheduled future is the result of scheduling a task with a ScheduledExecutorService.
+		*RunnableScheduledFuture - A ScheduledFuture that is Runnable. Successful execution of the run method causes completion of the Future and allows access to its results.
+	-ForkJoinTask - implements Future<V>, Abstract base class for tasks that run within a ForkJoinPool
+		-RecursiveAction - Abstract Class -  A recursive result-less ForkJoinTask
+		-RecursiveTask - Abstract Class - A recursive result-bearing ForkJoinTask.
+		-CountedCompleter - Abstract Class - A ForkJoinTask with a completion action performed when triggered and there are no remaining pending actions.
+	-CompletableFuture  - A Future that may be explicitly completed (setting its value and status), and may be used as a CompletionStage
+*CompletionStage - A stage of a possibly asynchronous computation, that performs an action or computes a value when another CompletionStage completes. A stage completes upon termination of its computation, but this may in turn trigger other dependent stages.
+	-CompletableFuture - A Future that may be explicitly completed (setting its value and status), and may be used as a CompletionStage, supporting dependent functions and actions that trigger upon its completion. if a series of task needs to be completed in 	aync way or in a separate thread without blocking main thread. a completable future is helpful, it can trigger multiple aync tasks in different threads and also can process dependant tasks 1 after another in sequence without blocking main thread for Future.get(). 
+*CompletionService - A service that decouples the production of new asynchronous tasks from the consumption of the results of completed tasks. Producers submit tasks for execution. Consumers take completed tasks and process their results in the order they complete
+					Future<V> poll(), Future<V> poll(timeout), submit(Runnable, result), submit(callable), take() - blocking
+-ExecutorCompletionService - A CompletionService that uses a supplied Executor to execute tasks. This class arranges that submitted tasks are, upon completion, placed on a queue accessible using take. The class is lightweight enough to be suitable for transient use when processing groups of tasks.
+
+
+
+Class hierarchy for concurrent Collections
+Set 
+	ConcurrentSkipListSet - a scalable, thread-safe implementation of a sorted set, o(log n)
+	CopyonwriteArraySet - highly efficient and fast read performance, especially in multi-threaded environments where reads vastly outnumber writes. creates a copy on every modificstion operation. read/contains operations are non blocking giving high performance
+
+List
+	CopyOnWriteArrayList - thread-safe variant of ArrayList and is the recommended concurrent List for scenarios where reads vastly outnumber writes. Read operations (like get or iteration) are highly efficient and lock-free because they operate on an immutable snapshot of the list. Write operations are more expensive due to the overhead of copying the entire array. Iterator Behavior: Iterators of CopyOnWriteArrayList are fail-safe and provide a weakly consistent view of the list as it was when the iterator was created. They will never throw a ConcurrentModificationException, which is a common issue with traditional collections (like ArrayList) in multithreaded environments. If you require thread safety but your use case involves more frequent writes than reads, or you need stronger consistency guarantees (e.g., a "fail-fast" iterator), you can use the Collections.synchronizedList() wrapper method. 
+
+Queue - Dequeue
+	*ConcurrentLinkedQueue - unbounded, thread-safe, and non-blocking queue that uses a First-In-First-Out (FIFO) ordering for elements. it does not block threads if the queue is empty or full. The poll() and peek() methods return null if the queue is empty.
+	*ArrayBlockingQueue - a BlcokingQueue based on array DS. thread-safe, bounded blocking queue that stores elements internally using a fixed-size array and operates in a First-In-First-Out (FIFO) order. If a thread attempts to put() an element into a full queue, the operation will block until space becomes available. If a thread attempts to take() an element from an empty queue, the operation will block until an element becomes available. Single lock for both insertion (put) and removal (take) operations. Generally lower throughput due to a single lock, but potentially better latency and more predictable performance
+	*LinkedBlockingQueue - thread-safe, optionally-bounded(if no capacity specified then size = Integer.MAX) blocking queue that orders elements in a First-In, First-Out (FIFO) manner. Two separate locks for insertion and removal, allowing concurrent production and consumption. Typically higher throughput in producer-consumer scenarios due to separate locks, but performance can be less predictable due to dynamic memory allocation and garbage collection
+	*PriorityBlockingQueue - thread-safe, unbounded blocking queue that orders its elements according to their natural priority(smallest element at the head, acting as a min-heap) or a specified Comparator. No Null Elements: This class does not permit null elements for two primary reasons: to avoid NullPointerException during element comparisons and to allow null to serve as a clear return value for methods indicating the queue is empty
+	*SynchronousQueue - special thread-safe BlockingQueue with Zero capacity. It acts as a rendezvous point where a thread inserting an element (put()) must wait for another thread to immediately take it (take()), and vice versa. Elements are never stored internally. Producer blocks itself till the time consumer arrives. then only a message added to queue to consume by consumer
+	*DelayQueue - thread safe(utilizing a ReentrantLock internally to manage concurrency), unbounded blocking queue in which elements can only be retrieved after a specified delay period has expired. It's primarily used for scheduling tasks, managing cache expiration, or handling time-sensitive requests in a thread-safe manner. The DelayQueue internally uses a min-priority queue (a binary heap) to store and sort elements efficiently. The head of the queue is always the element that will expire the soonest. The "delay" mechanism primarily affects consumer operations like take() and poll(). Insertion: When an element is added (put() or offer()), it is inserted into the internal priority queue based on its calculated expiration time. Access: When a consumer attempts to retrieve an element, the queue calls the element's getDelay() method to check its remaining time. The current system time is compared against the element's pre-calculated absolute expiration time. Blocking/Waiting: If the delay is positive (not expired), the consumer thread is blocked, and the thread waits for the appropriate amount of time or until another element expires. the "delay" works through cooperation between the DelayQueue (which manages thread synchronization and queue order) and the Delayed elements themselves (which provide the logic for their own expiration time. a delay can be different for each element getting added to Queue. basically, the element is available for consumption once its delay has expired. the min remaining time element will remain on top of queue for consumption. its Priority Queue impl based on delay value(StartTime-currentTime) where starttime = currentTime+delay 
+	*LinkedTransferQueue - Thread-Safe and Non-Blocking (mostly), Unbounded, Direct Handoff: Its primary feature is the ability for a producer to "transfer" an element directly to a waiting consumer, bypassing the queue's storage if a consumer is immediately available. FIFO Ordering: Elements are ordered in a First-In-First-Out (FIFO) manner. 
+		
+Feature 			SynchronousQueue																					LinkedTransferQueue
+Capacity			Zero capacity; it has no internal storage.															Unbounded by default (capacity Integer.MAX_VALUE), but can be capacity-bounded.
+put() method		Blocks the producer until a consumer is ready to take the element.									Enqueues the element without waiting for a consumer if the queue is empty or has space; only blocks if the queue is capacity-bounded and full.
+transfer() method	Effectively synonymous with put(), as it must wait for a consumer.									This method blocks the producer until the element is actually consumed by a consumer (a guaranteed hand-off).
+Implementation		Uses dual queues (for waiting producers/consumers) protected by a single lock in Java 5.			Uses a non-blocking algorithm with CAS (Compare-And-Swap) operations to avoid serialization bottlenecks.
+Performance			Outperformed by LinkedTransferQueue (by 3x to 14x depending on fair mode).							Optimized for high-throughput and low-latency transfers.
+Flexibility			Less general purpose; designed specifically for rendezvous/handoff designs.							More generic, combining features of ConcurrentLinkedQueue, SynchronousQueue (fair mode), and LinkedBlockingQueue.
+
+	*LinkedBlockingDeque - optionally-bounded, thread-safe, blocking double-ended queue (deque) based on linked nodes. It allows elements to be inserted and removed from both the front and the back and provides blocking operations when the deque is empty or full
+	
+Map
+	ConcurrentHashMap - thread safety without locking the entire map. Instead, it uses a finer-grained locking mechanism (often referred to as "lock striping" or "bucket-level locking" in modern Java versions), Segmented Locking (Lock Striping). The map is divided into an array of segments (default is 16) which allows multiple threads to read and write to different parts of the map concurrently. never throw a ConcurrentModificationException as ConcurrentHashMap are "weakly consistent" means they reflect the state of the map at the time the iterator was created. Neither the key nor the value can be null in a ConcurrentHashMap. It provides thread-safe, atomic methods such as putIfAbsent(), computeIfAbsent(), remove(key, value), and replace(key, oldValue, newValue) for performing conditional updates. 
+	ConcurrentSkipListMap -O(log(n)), thread safe, sorted order according to the keys' natural ordering or by a custom Comparator, NavigableMap Functionality, weakly consistent,  1 node has multiple pointer, they point to different nodes in LL. this way search becomes faster by jumping from one node to distinct further node for search. 
+	-EnumMap - An EnumMap is a specialized, high-performance Map implementation in Java designed to use keys of a single enum type.It uses an array internally, indexed by the enum constant's ordinal value (its declaration order), which results in high efficiency and low memory usage. It stores data internally as an array, making it more compact and efficient than general-purpose maps like HashMap when working with a fixed set of enum keys. execute in constant time, generally outperforming HashMap for enum keys because it avoids the overhead of hashing and potential collisions. maintained in the natural order of their keys (the order in which the enum constants are declared). EnumMap does not permit null keys; attempting to insert one will result in a NullPointerException. null values are permitted within the map. it is not synchronized by default and requires external synchronization
+	-HashMap - 
+	-IdentityHashMap - IdentityHashMap is a specialized implementation of the Map interface that uses reference equality (==) instead of object equality (equals()) when comparing keys and values. Instead of the hashCode() method, it uses System.identityHashCode(Object) to calculate the hash code for keys, which is based on the object's memory address. where reference equality is sufficient, IdentityHashMap can be faster than HashMap because the == operation and identity hash code calculation are generally quicker than potentially complex equals() and hashCode() method calls. 
+	Use of IdentifyHashMap is in Object Graph Transformations: It is useful for tasks like serialization or deep-copying, where it is crucial to keep track of every unique object instance to handle circular references and preserve the original object structure (topology).
+	Tracking Unique Instances: Debugging facilities or systems that need to maintain metadata for individual object instances (rather than objects with the same value) use it.
+	Performance with Immutability: It performs well with keys like Class objects or interned strings, where identity and equality naturally coincide. 
+	-TreeMap - A TreeMap in Java is a class in the java.util package that stores data in sorted order by its keys. It is a Red-Black tree implementation of the Map interface and NavigableMap interface, ensuring that the elements are always maintained in a predictable, sorted sequence. The primary feature of a TreeMap is that it keeps its entries sorted by the keys. By default, it uses the keys' natural ordering (e.g., ascending for integers, alphabetically for strings), but a custom Comparator can be provided during initialization for different sorting criteria. uses a Red-Black tree, which is a self-balancing binary search tree. This structure guarantees an O(log n) time complexity for basic operations like put(), get(), and remove(). A TreeMap does not permit null keys, as this would interfere with the sorting process. However, it does allow multiple null values. generally slower than a HashMap for simple insertion and retrieval operations (O(log n) vs. O(1) average time) because it must maintain the sorted structure. It excels when sorted data or range-based operations are required. Navigation Methods: Due to implementing the NavigableMap interface, it provides useful methods for navigation and range queries, such as firstKey(), lastKey(), ceilingKey(), floorKey(), higherKey(), lowerKey(), headMap(), tailMap(), and subMap()
+	-WeakHashMap - a WeakHashMap is an implementation of the Map interface where the keys are stored as weak references. This means that a key-value pair will be automatically removed from the map by the garbage collector (GC) if its key is no longer strongly referenced by any other part of the application. HashMap, WeakHashMap is not thread-safe. The WeakHashMap is an excellent choice for implementing a memory-sensitive cache where entries can automatically be cleaned up
+	
+	
+	
+In Java, concurrent lock mechanisms can be broadly categorized into the built-in synchronized keyword (intrinsic locks) and the more flexible, class-based locks found in the java.util.concurrent.locks package. Every Java object has an associated implicit lock, also known as a monitor. The synchronized keyword is the primary way to use these: 
+classes are based on the Lock interface and offer features like: 
+Timed lock acquisition: The ability to try to acquire a lock for a specified duration using tryLock().
+Interruptible locks: The ability to interrupt a thread that is waiting to acquire a lock.
+Fairness policies: The option to ensure the longest-waiting thread acquires the lock first.
+Multiple Condition objects: The ability to associate multiple condition variables with a single lock, similar to Object.wait() and Object.notify(), but with more control. 
+
+Key lock classes in this package include:
+*ReentrantLock: A mutual exclusion lock with the same basic behavior as a synchronized lock but with extended capabilities. "Reentrant" means a thread can acquire a lock it already owns.
+*ReentrantReadWriteLock: This provides a pair of locks: one for read-only operations and one for writing. Multiple threads can acquire the read lock simultaneously, but the write lock is exclusive, preventing any other reads or writes while held. This is highly efficient for read-heavy scenarios.
+*StampedLock: Introduced in Java 8, it is a capability-based lock that offers three modes for controlling read/write access and supports optimistic concurrency, where a thread can assume no conflict occurs during a read operation and then validate the assumption with a stamp. It provides better performance than ReentrantReadWriteLock in many cases.
+*Semaphore: Not a lock in the traditional sense, but a synchronization primitive that maintains a count. It allows a specified number of threads to access a resource concurrently, useful for controlling resource capacity.
+*AbstractQueuedSynchronizer (AQS): This is a framework that serves as a superclass for implementing many lock and synchronizer classes (like ReentrantLock and Semaphore) that rely on FIFO wait queues. Most developers will use the provided high-level classes rather than AQS directly. 
+
+
+Synchronization aids between multiple threads. 
+The CountDownLatch, Semaphore, Phaser, CyclicBarrier, and Exchanger are all synchronization aids in concurrent Java programming, used to coordinate the execution of multiple threads. They are part of the java.util.concurrent package and differ in how they manage thread interaction and synchronization
+
+	CountDownLatch - CountDownLatch is a synchronization aid in Java that allows one or more threads to wait until a set of operations performed by other threads completes. It is a "one-shot" phenomenon; the count cannot be reset once it reaches zero. The CountDownLatch class includes essential methods such as CountDownLatch(int count) for initialization, await() to block until the count is zero, await(long timeout, TimeUnit unit) for waiting with a timeout, and countDown() to decrement the count and release waiting threads when the count reaches zero. The getCount() method returns the current count and is primarily for debugging. 
+	CyclicBarrier - Cyclic (Reusable): Unlike CountDownLatch, CyclicBarrier can be reused after the threads are released. Barrier Action: An optional Runnable can be executed once after the last thread arrives but before threads are released. All-or-None Model: If a thread leaves prematurely, all other waiting threads also leave via a BrokenBarrierException. await(): Threads wait until all parties invoke this method. await(long timeout, TimeUnit unit): Waits for a specified time before potentially throwing a TimeoutException. reset(): Resets the barrier; waiting threads receive BrokenBarrierException. isBroken(): Checks if the barrier is in a broken state
+	Semaphore - a Semaphore is a synchronization aid that controls access to a shared resource using a counter, or a set of "permits". It allows you to restrict the number of threads that can access a resource simultaneously, unlike a basic lock which only permits one thread at a time. Permits: A semaphore is initialized with a specific number of permits. Each permit allows one thread to access the protected resource. acquire(): A thread must call this method to obtain a permit before accessing the resource. If no permits are available, the thread blocks (waits) until one is released. release(): When a thread finishes with the resource, it calls this method to return its permit to the semaphore, potentially allowing a waiting thread to proceed. No Ownership: A key difference from locks is that semaphores have no notion of thread ownership. Any thread can call release(), even if it didn't acquire the permit. 
+	Phaser - a flexible, reusable synchronization barrier that coordinates the execution of multiple threads across different phases of activity. It is a more dynamic and versatile alternative to CountDownLatch and CyclicBarrier, allowing the number of participating threads to change over time. Phases: A Phaser manages a series of actions, each considered a "phase." The phase number starts at zero and increments when all registered parties arrive. Parties: Threads or tasks that need to synchronize are called "parties" and must be registered with the Phaser. Synchronization: All registered parties must arrive at the Phaser before any of them can proceed to the next phase. register(): Adds a new unarrived party to the phaser. bulkRegister(int parties): Adds a specified number of new unarrived parties. arrive(): Records the arrival of a party without blocking, allowing the thread to continue execution of local tasks. arriveAndAwaitAdvance(): Records the arrival of a party and blocks the current thread until all other registered parties have also arrived (i.e., the phase advances). This is similar to CyclicBarrier.await(). arriveAndDeregister(): Records the arrival of a party and removes it from the list of registered parties for future phases, without waiting for others to arrive. awaitAdvance(int phase): Awaits the phaser to advance from the given phase value. onAdvance(int phase, int registeredParties): An overridable method that is executed when the final party arrives and the phase is about to advance. It can be used to perform a "barrier action" (similar to CyclicBarrier) or to control termination by returning true. You need a reusable barrier, unlike the one-time use CountDownLatch. The number of participating threads is dynamic and can change between phases, which is not possible with CyclicBarrier. Tasks are divided into multiple, sequential stages that require synchronization at the end of each stage. You need to structure phasers in a tree to reduce synchronization contention among a large number of parties. 
+	Exhchanger - The Exchanger is a synchronization point introduced in Java's java.util.concurrent package (part of JSR 166), used by a pair of threads to swap elements within a rendezvous operation. Each thread arrives at a synchronization point defined by the exchange() method and waits for the other thread to arrive before proceeding and receiving the other thread's object. exchange() Method: The core method for the operation is [exchange(V x)](https://docs.oracle.com), where V is the type of the object being exchanged. A calling thread will block until its partner thread also calls exchange() [1]. Pairwise Synchronization: An Exchanger is designed for use by two threads. Although more than two threads could use a single Exchanger instance, it would only pair up two at a time [2]. Data Consistency: The operation guarantees that both threads have successfully exchanged their data before either can proceed past the exchange() call [2]. Generic Type: It is a generic class, declared as Exchanger<V>, where V specifies the type of data that the two threads will exchange [1]. A common application is in producer-consumer scenarios where a producer thread fills a buffer and a consumer thread drains it. Instead of using a complex queue structure, they can simply swap empty/full buffers using an Exchanger. a Java Exchanger can facilitate data exchange, but only if both threads use the same data type as specified by the single generic type parameter V. It does not support exchanging data of different types simultaneously in a single exchange operation. 
+	
+	
+	
+Producer - consumer problem - in multi threading
+A producer thread generates data and adds it to the buffer.
+A consumer thread removes and processes data from the buffer. 
+The primary goal is to ensure that the producer does not attempt to add data to a full buffer, and the consumer does not attempt to remove data from an empty buffer, thus preventing race conditions and potential deadlocks. 
+Buffer full: When the buffer reaches its maximum capacity, the producer must wait until the consumer removes an item and space becomes available.
+Buffer empty: When the buffer is empty, the consumer must wait until the producer adds an item.
+Thread Safety: Both threads must not access and modify the shared buffer simultaneously, which can lead to data corruption. 
+
+1. wait() and notify() (and notifyAll()) 
+Synchronization: The synchronized keyword ensures only one thread can access the critical section (buffer modification) at a time.
+wait(): When a condition is not met (e.g., buffer is full for producer, or empty for consumer), the thread calls wait(), which releases the lock and puts the thread into a waiting state.
+notify() / notifyAll(): When a thread changes the buffer's state (e.g., consumer frees up space, or producer adds an item), it calls notifyAll() (preferred over notify() to avoid potential deadlocks in complex scenarios) to wake up all waiting threads, allowing them to re-check the condition. 
+// Java program to implement solution of producer-consumer problem.
+import java.util.LinkedList;
+
+public class Geeks {
+    public static void main(String[] args)
+        throws InterruptedException
+    {
+        // Object of a class that has both produce()
+        // and consume() methods
+        final PC pc = new PC();
+        
+        // Create producer thread
+        Thread t1 = new Thread(new Runnable() {
+            @Override
+            public void run()
+            {
+                try {
+                    pc.produce();
+                }
+                catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+        
+        // Create consumer thread
+        Thread t2 = new Thread(new Runnable() {
+            @Override
+            public void run()
+            {
+                try {
+                    pc.consume();
+                }
+                catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+        
+        // Start both threads
+        t1.start();
+        t2.start();
+        
+        // t1 finishes before t2
+        t1.join();
+        t2.join();
+    }
+    
+    // This class has a list, producer (adds items to list)
+    // and consumer (removes items).
+    public static class PC {
+        // Create a list shared by producer and consumer
+        // Size of list is 2.
+        LinkedList<Integer> list = new LinkedList<>();
+        int capacity = 2;
+        
+        // Function called by producer thread
+        public void produce() throws InterruptedException
+        {
+            int value = 0;
+            while (true) {
+                synchronized (this)
+                {
+                    // producer thread waits while list is full
+                    if (list.size() == capacity) {
+                        System.out.println("List is full, producer is waiting...");
+                        // Signal any waiting consumer before waiting
+                        notify();
+                        wait();
+                    }
+                    
+                    // to insert the jobs in the list
+                    list.add(value);
+                    System.out.println("Producer produced-" + value);
+                    value++;
+                    
+                    // notifies the consumer thread that now it can start consuming
+                    notify();
+                    
+                    // makes the working of program easier to understand
+                    Thread.sleep(1000);
+                }
+            }
+        }
+        
+        // Function called by consumer thread
+        public void consume() throws InterruptedException
+        {
+            while (true) {
+                synchronized (this)
+                {
+                    // consumer thread waits while list is empty
+                    if (list.size() == 0) {
+                        System.out.println("List is empty, consumer is waiting...");
+                        // Signal any waiting producer before waiting
+                        notify();
+                        wait();
+                    }
+                    
+                    // to retrieve the first job in the list
+                    int val = list.removeFirst();
+                    System.out.println("Consumer consumed-" + val);
+                    
+                    // Wake up producer thread
+                    notify();
+                    
+                    // and sleep
+                    Thread.sleep(1000);
+                }
+            }
+        }
+    }
+}
+
+
+2. BlockingQueue Interface
+This is the modern, simpler, and recommended approach in Java due to its built-in thread safety and handling of synchronization logic. The java.util.concurrent package provides implementations like ArrayBlockingQueue or LinkedBlockingQueue. 
+put() method: The producer uses this method to add an element. If the queue is full, the method automatically blocks the producer thread until space is available.
+take() method: The consumer uses this method to retrieve and remove an element. If the queue is empty, the method automatically blocks the consumer thread until an element is available
+
+ArrayBlockingQueue
+As the name suggests, an ArrayBlockingQueue uses the array data structure as a buffer.
+Since it is an array, its capacity is fixed after declaration.
+It provides fairness as an option. This means threads are given access to the buffer on a first-come, first-serve basis. Fairness is off by default. It can be turned on by placing the boolean value true inside the constructor.
+
+ublic class Main {
+    public static void main(String[] args)
+    {
+
+        // Create an ArrayBlockingQueue object with capacity
+        // 4
+        BlockingQueue<Integer> bqueue
+            = new ArrayBlockingQueue<Integer>(4);
+
+        // Create 1 object each for producer
+        // and consumer and pass them the common
+        // buffer created above
+        producer p1 = new producer(bqueue);
+        consumer c1 = new consumer(bqueue);
+
+        // Create 1 thread each for producer
+        // and consumer and pass them their
+        // respective objects.
+        Thread pThread = new Thread(p1);
+        Thread cThread = new Thread(c1);
+
+        // Start both threads
+        pThread.start();
+        cThread.start();
+    }
+}
+
+class producer implements Runnable {
+
+    BlockingQueue<Integer> obj;
+
+    public producer(BlockingQueue<Integer> obj)
+    {
+        this.obj = obj;
+    }
+
+    @Override public void run()
+    {
+        for (int i = 1; i <= 4; i++) {
+            try {
+                obj.put(i);
+                System.out.println("Produced " + i);
+            }
+            catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}
+
+class consumer implements Runnable {
+
+    BlockingQueue<Integer> obj;
+
+    int taken = -1;
+
+    public consumer(BlockingQueue<Integer> obj)
+    {
+        this.obj = obj;
+    }
+
+    @Override public void run()
+    {
+        while (taken != 4) {
+            try {
+                taken = obj.take();
+                System.out.println("Consumed " + taken);
+            }
+            catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}
+
+	
+	
+	
+	
+	
+	

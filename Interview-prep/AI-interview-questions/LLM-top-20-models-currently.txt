@@ -1,0 +1,154 @@
+Current top 20 Proprietary and Open weight models. 
+
+LLM Models (Top 20 Layout)
+├── Proprietary (Frontier Cloud APIs)
+│   ├── Dense / Hybrid Architectures
+│   │   ├── GPT-5 (OpenAI) [Ratio: Undisclosed (~1.8T total / Dense)]
+│   │   │   ├── Purpose: Multi-step execution & tool use
+│   │   │   ├── Specialty: Computer use & general executive tasks
+│   │   │   └── Dimensions: Hidden: ~16,384 (Est.) | Layers: Undisclosed | Context: 1,000,000+ tokens
+│   │   │
+│   │   ├── Claude 5 Sonnet (Anthropic) [Ratio: Undisclosed / Dense]
+│   │   │   ├── Purpose: Balanced everyday enterprise workflows
+│   │   │   ├── Specialty: High-speed processing with nuance
+│   │   │   └── Dimensions: Hidden: ~12,288 (Est.) | Layers: Undisclosed | Context: 200,000 tokens
+│   │   │
+│   │   └── Command A+ (Cohere) [Ratio: 104B / 104B (1:1 Dense)]
+│   │       ├── Purpose: Secure enterprise search & RAG
+│   │       ├── Specialty: Grounded business document extraction
+│   │       └── Dimensions: Hidden: 8,192 | Layers: 64 layers | Context: 128,000 tokens
+│   │
+│   ├── Mixture-of-Experts (MoE)
+│   │   ├── Grok 4.3 (xAI) [Ratio: Undisclosed (~700B total / MoE)]
+│   │   │   ├── Purpose: Real-time web integration
+│   │   │   ├── Specialty: High-latency internet knowledge queries
+│   │   │   └── Dimensions: Hidden: 12,288 | Layers: Undisclosed | Context: 128,000 tokens
+│   │   │
+│   │   └── Mistral Large 3 (Mistral AI) [Ratio: 41B / 675B (1:16.4)]
+│   │       ├── Purpose: Multilingual enterprise operations
+│   │       ├── Specialty: Cost-effective reasoning & European governance
+│   │       └── Dimensions: Hidden: 12,288 | Layers: 88 layers | Context: 256,000 tokens
+│   │
+│   ├── Multimodal Specialized
+│   │   ├── Gemini 3.1 Pro (Google) [Ratio: Undisclosed / Native Multimodal]
+│   │   │   ├── Purpose: Massive multi-hour context recall
+│   │   │   ├── Specialty: Abstract scientific reasoning
+│   │   │   └── Dimensions: Hidden: Undisclosed | Layers: Undisclosed | Context: 2,000,000 tokens
+│   │   │
+│   │   └── Gemini 3.6 Flash (Google) [Ratio: Undisclosed / Dense Optimized]
+│   │       ├── Purpose: Ultra-low latency chat & data extraction
+│   │       ├── Specialty: High-volume API calls
+│   │       └── Dimensions: Hidden: Undisclosed | Layers: Undisclosed | Context: 1,000,000 tokens
+│   │
+│   └── Task-Specific Layouts
+│       ├── Claude 5 Opus (Anthropic) [Ratio: Undisclosed / Deep Dense]
+│       │   ├── Purpose: High-stakes reasoning & deep tech writing
+│       │   ├── Specialty: Complex logic benchmarks
+│       │   └── Dimensions: Hidden: Undisclosed | Layers: Undisclosed | Context: 200,000 tokens
+│       │
+│       ├── Jamba 1.5 Large (AI21 Labs) [Ratio: 52B / 398B (1:7.6 Mamba-MoE)]
+│       │   ├── Purpose: Hybrid SSM-Transformer long-sequence processing
+│       │   ├── Specialty: Massive context windows with low memory footprint
+│       │   └── Dimensions: Hidden: 8,192 | Layers: 92 blocks | Context: 256,000 tokens
+│       │
+│       └── Grok-Build-0.1 (xAI) [Ratio: Undisclosed / Code-Tuned]
+│           ├── Purpose: Terminal execution & software refactoring
+│           ├── Specialty: Automated repository building & debugging
+│           └── Dimensions: Hidden: Undisclosed | Layers: Undisclosed | Context: 128,000 tokens
+│
+└── Open-Weight (Local & Open-Source)
+    ├── High-Capacity MoE (>100B)
+    │   ├── DeepSeek-V4 Pro (DeepSeek) [Ratio: 49B / 1.6T (1:32.6)]
+    │   │   ├── Purpose: Economic math, logic, & coding
+    │   │   ├── Specialty: Frontier intelligence at low inference cost
+    │   │   └── Dimensions: Hidden: 7,168 | Layers: 61 layers | Context: 1,000,000 tokens
+    │   │
+    │   ├── Kimi K3 (Moonshot AI) [Ratio: ~36B / ~1T (1:27.7)]
+    │   │   ├── Purpose: Long-horizon multi-file programming
+    │   │   ├── Specialty: Multi-hour software engineering loops
+    │   │   └── Dimensions: Hidden: 6,144 | Layers: 80 layers | Context: 2,000,000 tokens
+    │   │
+    │   ├── Llama 4 Maverick (Meta) [Ratio: 17B / 400B (1:23.5)]
+    │   │   ├── Purpose: General reasoning & enterprise deployment
+    │   │   ├── Specialty: Surpassing old proprietary baselines locally
+    │   │   └── Dimensions: Hidden: 8,192 | Layers: 80 layers | Context: 128,000 tokens
+    │   │
+    │   ├── Qwen3.7-Max (Alibaba) [Ratio: Undisclosed / MoE (~500B+ total)]
+    │   │   ├── Purpose: Advanced-thinking programming & math
+    │   │   ├── Specialty: Top performance on Asian languages
+    │   │   └── Dimensions: Hidden: 10,240 | Layers: 96 layers | Context: 128,000 tokens
+    │   │
+    │   └── Llama 4 Scout (Meta) [Ratio: 17B / 109B (1:6.4)]
+    │       ├── Purpose: Single-GPU hardware fit & long context
+    │       ├── Specialty: 10M token context window on sparse hardware
+    │       └── Dimensions: Hidden: 4,096 | Layers: 48 layers | Context: 10,000,000 tokens
+    │
+    ├── Mid-to-Small Scale Open Models
+    │   ├── GLM-5.2 (Zhipu AI) [Ratio: 30B / 350B (1:11.6)]
+    │   │   ├── Purpose: High-throughput local API deployment
+    │   │   ├── Specialty: Fast execution for open infrastructure
+    │   │   └── Dimensions: Hidden: 5,120 | Layers: 64 layers | Context: 128,000 tokens
+    │   │
+    │   ├── Phi-4 (Microsoft) [Ratio: 14B / 14B (1:1 Dense)]
+    │   │   ├── Purpose: Dense Edge computing & high-density reasoning
+    │   │   ├── Specialty: Exceptional math/science for sub-20B size
+    │   │   └── Dimensions: Hidden: 3,072 | Layers: 32 layers | Context: 128,000 tokens
+    │   │
+    │   ├── Gemma 4 (Google) [Ratio: 26B / 26B (1:1 Dense)]
+    │   │   ├── Purpose: Consumer hardware acceleration
+    │   │   ├── Specialty: Blazing fast local token-per-second speeds
+    │   │   └── Dimensions: Hidden: 6,144 | Layers: 46 layers | Context: 256,000 tokens
+    │   │
+    │   └── Mistral Small 3.2 (Mistral AI) [Ratio: 24B / 24B (1:1 Dense)]
+    │       ├── Purpose: Fast offline translation & edge agents
+    │       ├── Specialty: Low-latency multilingual output
+    │       └── Dimensions: Hidden: 4,096 | Layers: 40 layers | Context: 64,000 tokens
+    │
+    └── Open Coding Specialists
+        └── Qwen3-Coder-Next (Alibaba) [Ratio: 10B / 80B (1:8 Linear MoE)]
+            ├── Purpose: Hybrid Linear Recurrence / Attention MoE
+            ├── Specialty: Repository refactoring on long file inputs
+            └── Dimensions: Hidden: 4,096 | Layers: 42 layers | Context: 128,000 tokens
+			
+			
+Maximum Hidden Dimension (Width)
+	GPT-5 (OpenAI): Has the largest estimated hidden dimension size of ~16,384 in the proprietary tier.
+	Qwen3.7-Max (Alibaba): Has the largest confirmed hidden dimension size of 10,240 in the open-weight tier.
+	
+Maximum Layer Count (Depth)
+	Qwen3.7-Max (Alibaba): Contains the highest number of structural layers at 96 layers.
+	
+Maximum Context Window Dimension
+	Llama 4 Scout (Meta): Features the largest overall sequence dimension with a 10,000,000 token context window.
+	
+
+1. Width (Hidden Dimension)
+	What it is: The size of the Hidden Dimension (\(d_{model}\)).
+	The Analogy: This is the width of the conveyor belt. It dictates how many pieces of information (numbers) the model can process simultaneously for a single word.
+	Why it matters: A wider model (e.g., Qwen3.7-Max at 10,240) can capture incredibly complex, subtle relationships and multi-layered meanings within a single step.
+
+2. Depth (Layers)
+	What it is: The number of Transformer Layers (or blocks) stacked on top of each other.
+	The Analogy: This is the number of workers along the assembly line. Each layer takes the output of the previous layer and refines it.
+	Why it matters: A deeper model (e.g., Qwen3.7-Max at 96 layers) can perform more sequential steps of logical reasoning. 
+	Early layers grasp basic grammar; middle layers handle context; final layers calculate abstract logic.
+	
+Quick Example
+	Phi-4 is narrow and shallow (Width: 3,072 | Depth: 32). It is built to run fast on smaller, local hardware.
+	Qwen3.7-Max is wide and deep (Width: 10,240 | Depth: 96). It requires massive data centres but possesses immense reasoning power.
+	
+	
+LLM - knowledge cutoff
+
+Major LLM Knowledge Cutoffs
+	GPT-5.6 Family (Sol, Terra, Luna): February 16, 2026
+	Claude Opus 5: May 2026
+	Claude Fable 5 / Opus 4.8: January 2026
+	Gemini 3.6 Flash: March 2026 (supports real-time search with no fixed cutoff)
+	GPT-5.5: December 2025
+	Grok 4.5: February 1, 2026
+	MiniMax M3: January 2026
+	Kimi K2.6: April 2025
+	GPT-4o (Default/Free): October 2023
+	DeepSeek-V3: October 2023
+	DeepSeek-R1: July 2023

@@ -1,0 +1,128 @@
+Java 17 features
+
+1. Pattern Matching for Switch
+
+
+public String checkObject(Object obj) {
+    return switch (obj) {
+        case Human h -> "Name: %s, age: %s and profession: %s".formatted(h.name(), h.age(), h.profession());
+        case Circle c -> "This is a circle";
+        case Shape s -> "It is just a shape";
+        case null -> "It is null";
+        default -> "It is an object";
+    };
+}
+
+improved instanceof 
+Pattern Matching for instanceof (Finalized): Eliminates the need for explicit casting by allowing a variable to be declared directly in the instanceof check (e.g., if (obj instanceof String s)).
+
+2. Sealed Classes - 
+
+Sealed classes are part of Project Amber, and this JEP officially introduces a new feature to the language, although it was available in preview mode in the JDK versions 15 and 16.
+
+The feature restricts which other classes or interfaces may extend or implement a sealed component. Showing another improvement related to pattern matching combined with the JEP 406 will allow a more sophisticated and cleaner inspection of the type, cast and act code pattern.
+
+Java 17 introduced sealed classes to give you more control over inheritance. A sealed class or interface allows you to explicitly define which other classes are permitted to extend or implement it.
+When you need to restrict inheritance to a specific, known set of subclasses. They provide a middle ground between a standard public class (open to everyone) and a final class (open to no one)
+
+// 1. Define the sealed class with 'permits'
+public sealed class Shape permits Circle, Square {
+    // Shared properties or methods
+}
+
+// 2. Subclasses must be final, sealed, or non-sealed
+public final class Circle extends Shape {
+    private final double radius;
+    public Circle(double radius) { this.radius = radius; }
+}
+
+// This would cause a COMPILER ERROR:
+// public class Triangle extends Shape { } 
+
+final: The hierarchy ends here; no further subclasses are allowed.
+sealed: This subclass is also sealed and must specify its own permitted subclasses.
+non-sealed: This subclass "opens up" the hierarchy, allowing any class to extend it
+
+Key Use Cases
+Modeling Domain States & Fixed Hierarchies: Use sealed classes when your business logic has a finite number of variations that won't change often.
+Payment Methods: CreditCard, PayPal, and Crypto.
+Operation Results: Success, Failure, and Pending.
+Geometric Shapes: Circle, Square, and Rectangle.
+
+Pattern Matching & Exhaustiveness: They are highly effective when used with switch expressions. Since the compiler knows all possible subclasses, it can verify that you have handled every case, removing the need for a default clause.
+
+Library and API Design: Use them to prevent third-party developers from extending your internal classes in ways you didn't intend, ensuring the integrity of your API.
+
+Algebraic Data Types (ADTs): When combined with Java Records, sealed classes allow you to create robust data structures that clearly define all possible states
+
+Sealed classes locations
+Unnamed Modules: They must reside in the exact same package.
+Named Modules: They must be in the same module but can be in different packages.
+Direct Extension: Every permitted subclass must directly extend the sealed superclass
+
+Switch Exhaustiveness - 
+When using a sealed class in a switch expression, the compiler ensures exhaustiveness. You must handle every permitted subclass, or provide a default case; otherwise, it will result in a compile-time error
+
+
+
+3. Records
+
+Records (Finalized in 16, LTS in 17): Provides a concise syntax for immutable data carrier classes, automatically generating constructors, accessors, equals(), hashCode(), and toString().
+
+a special type of class that acts as a transparent, immutable carrier for shallow data. Introduced in Java 14 and finalized in Java 16, records are designed to eliminate the boilerplate code typically required for "data classes" like POJOs or DTOs
+
+Immutability: All fields are implicitly private and final.
+Implicitly Final: Record classes are final and cannot be extended.
+No Instance Fields: You cannot declare additional instance variables; the state is defined solely in the record header
+
+When you declare a record, the Java compiler automatically generates:Canonical Constructor: A constructor with arguments for every field.
+Accessor Methods: Public methods to retrieve field values (e.g., name() instead of getName()).
+Standard Methods: Implementations for equals(), hashCode(), and toString() based on the record's components
+
+public record User(String name, int id) { }
+
+USAGE - 
+Data Transfer Objects (DTOs): Ideal for carrying data between application layers or API responses.
+API Responses: Holding structured data returned from web services.
+Configuration Holders: Storing immutable application settings.
+Local Records: Temporary data structures within a method to store intermediate results
+
+Key Restrictions - 
+Immutability: Fields are implicitly final and cannot be modified after initialization.
+No Inheritance: Records cannot extend other classes (they implicitly extend java.lang.Record) and are themselves final, meaning they cannot be subclassed.
+No Additional Instance Fields: You cannot declare instance variables outside the record header; only static fields are allowed
+
+Allowed: You can declare static fields, static methods, and static initializers.
+Prohibited: You cannot declare additional instance fields (non-static variables) in the record body; all instance state must be defined in the record header.
+Usage: Static variables are typically used for constants, shared counters, or cache mechanisms
+
+public record User(String username, int id) {
+    // 1. Static Constant
+    public static final String DEFAULT_ROLE = "GUEST";
+
+    // 2. Static variable (shared among all instances)
+    private static int userCount = 0;
+
+    // 3. Static initializer block
+    static {
+        System.out.println("User record class loaded.");
+    }
+
+    // Custom constructor to increment static counter
+    public User {
+        userCount++;
+    }
+
+    // Static method to access static data
+    public static int getUserCount() {
+        return userCount;
+    }
+}
+
+
+
+
+
+
+
+

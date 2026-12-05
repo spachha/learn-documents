@@ -1,0 +1,125 @@
+Multithreading, concurrency, and thread basics, lock stripping
+Date type conversion and fundamentals
+Garbage Collection, memory management in java, metaspace vs permgen space
+Java Collections Framework
+Array
+String
+GOF Design Patterns
+SOLID design principles
+Abstract class and interface
+Java basics like equals() and hashcode
+Generics and Enum
+Java IO and NIO
+Common Networking protocols
+Data structure and algorithm in Java
+Regular expressions
+JVM internals
+Java Best Practices
+JDBC
+Date, Time, and Calendar
+XML Processing in Java
+JUnit
+Programming
+Lambda Expressions, functional interface
+Stream API
+Default and Static Methods in Interfaces
+New Date and Time API
+Optional
+Concurrency
+Parallelism Enhancements
+Method References
+
+1. Creational design pattern
+double null checking
+multithreading break
+serializable break
+
+immutability, how to create immutable class
+
+2. serializable, externalizable
+
+
+5. why main method public static void main
+
+6. class access modifier - public, protected, private, annonymous class, inner class
+
+7 java 8 default method, why it is there?, 
+
+Spring
+SQL
+Maven
+CICD
+
+
+
+coding questions
+3. String reverse using diff ways
+
+4. queue to stack, stack to queue
+
+5. calculate distinct letters in a string
+
+6. sort employee objects - comparable, comparator
+
+7. use employee object as key of hashmap - hashcode and equals
+
+8. The first non-repeated character of String (solution)
+
+9. Finding Middle element of linked list in one pass (solution)
+
+10. Print all permutations of String
+
+
+=========================================================
+
+Spark interview question
+
+1. what is DAG
+2. differnece between repartition and coalesce
+3. difference between parquet and Avro, sequence file
+3. ways to create RDD, Dataframe/Dataset
+Parallelizing an existing collection of data
+Referencing to the external data file stored
+Creating RDD from an already existing RDD
+4 what is schema RDD
+4. Dataset
+Spark Datasets are those data structures of SparkSQL that provide JVM objects with all the benefits (such as data manipulation using lambda functions) of RDDs alongside Spark SQL-optimised execution engine. This was introduced as part of Spark since version 1.6.
+-Spark datasets provide optimized queries using Tungsten and Catalyst Query Optimizer
+-Datasets have the flexibility of analyzing and checking the syntaxes at the compile-time which is not technically possible in RDDs or Dataframes or the regular SQL queries.
+-The type-safe feature of datasets can be converted to “untyped” Dataframes by making use of the following methods provided by the Datasetholder:
+-Datasets implementation are much faster than those of the RDDs which helps in increasing the system performance
+-Since the datasets are both queryable and serializable, they can be easily stored in any persistent storages.
+-We cannot create Spark Datasets in Python yet. The dataset API is available only in Scala and Java only
+5. Dataframe
+-
+DataFrame – It works only on structured and semi-structured data. It organizes the data in the named column. ... DataSet – It also efficiently processes structured and unstructured data. It represents data in the form of JVM objects of row or a collection of row object.
+
+6. what is broadcast variables
+7. 
+
+
+Protocol Buffers and Thrift
+Seq file, parquet file vs avro file
+LZO, Snappy, compression
+encoding vs compression
+hive orderby, cort by , distributeby, cluster by
+
+
+=============================================================
+what is diff between array, list and tupple
+	array - same datatype
+	list - diff data type, mutable
+	tupple - diff data types, immutable
+
+python memry management
+
+1. Best Fit Memory Management in Python
+2. Pandas Memory Management
+3. memoryview() in Python
+4. Handle Memory Error in Python
+5. Implementation of First Fit Memory Management in Python
+6. Implementation of Worst fit memory management in Python
+7. Context Manager in Python
+8. Memory Leak in Python requests
+9. Releasing Memory in Python
+10. Disadvantages of Python
